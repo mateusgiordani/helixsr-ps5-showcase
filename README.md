@@ -10,6 +10,8 @@
 
 *Continuous single-take proof on a base PS5 (firmware 11.40): cold login, firmware screen, WebKit autoloader & payload launch, GTA VI loading (4× sped up), and live switching between **`HELIXSR E` (DLSS Model E)**, **`GAME TAA`**, **`FSR4 (SOLIZ Lite)`**, and **`FSR4 FULL (FSR 4.1.2)`** at 1080p → 1440p — [Watch on YouTube](https://youtu.be/miZkKLN0IvU).*
 
+> **Note on the demo video:** Many of the UI/transition glitches visible in the video (such as brief flash/dark transition frames when toggling upscalers live, the weapon wheel popping up on menu button combos, or minor HUD/overlay quirks) come from the experimental ViceFX hook and live-switching layer — **not** from the DLSS Model E reconstruction network itself.
+
 ---
 
 ## How DLSS Runs on PlayStation 5
@@ -19,7 +21,7 @@ This independent experiment executes **NVIDIA’s DLSS Model E** neural network 
 - **Compute shaders on PS5 (`HelixSR` + `ps5vk`)**: Reuses the Vulkan SPIR-V compute shaders and Model E weights prepared locally with [HelixSR 3.4.1](https://github.com/lonewolf0622/HelixSR) (from NVIDIA’s 310.7.0 DLSS DLL), compiled natively on the console through Mihawk-99’s Mesa/ACO-based [PS5 Vulkan (`ps5vk`)](https://github.com/mihawk-99/PS5_Vulkan) driver.
 - **Zero-queue inline injection (`ViceFX F4`)**: Integrated into [ViceFX](https://github.com/windystrife/ps5-vicefx)’s inline compute-chain path (`ps5vk_ps5_build_inline`), recording Model E directly into GTA VI’s own graphics command buffer with per-frame jitter, temporal history tracking, and reset handling.
 - **Live game inputs & native TAA replacement**: Reads GTA VI’s real-time HDR color, depth, and render-resolution motion vectors, writes the reconstructed 1440p output directly into the game’s upscaler target, and skips the game’s native TAA dispatches (`Game TAA: SKIP`).
-- **Side-by-side in-game switching**: Added alongside ViceFX’s existing upscalers in the in-game menu (`L1 + R1 + touchpad`) so you can compare **`GAME TAA`**, **`FSR4 (SOLIZ Lite)`**, **`FSR4 FULL (FSR 4.1.2)`**, and **`HELIXSR E (DLSS Model E)`** live in the same scene, with **ViceFX MOTION** frame generation available alongside it.
+- **Side-by-side in-game switching (modified ViceFX)**: I made light modifications to ViceFX for extra flexibility during testing — expanding the menu and pipeline/descriptor setup so **`HELIXSR E (DLSS Model E)`** sits alongside **`GAME TAA`**, **`FSR4 (SOLIZ Lite)`**, and **`FSR4 FULL (FSR 4.1.2)`** (`L1 + R1 + touchpad`), gating **`Game TAA: SKIP`** so it is only toggleable when a neural upscaler is active, and keeping **ViceFX MOTION** frame generation available alongside it.
 
 ---
 
