@@ -1,4 +1,4 @@
-# HelixSR on PS5
+# Dlss on PS5
 
 [Português](ANUNCIO.md) · [English](ANNOUNCEMENT.md) · [Results](RESULTS.md) · [Credits](CREDITS.md) · [Video Demo](https://youtu.be/miZkKLN0IvU)
 
