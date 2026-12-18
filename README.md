@@ -42,11 +42,22 @@ This independent experiment executes **NVIDIA’s DLSS Model E** neural network 
 
 ---
 
-## Origin & Next Steps
+## How It Was Built (Overview)
 
-The Model E weights match my local AMD BC-250 HelixSR 3.4.1 installation (originally built to play *Clair Obscur: Expedition 33*), paired with Vulkan SPIR-V shaders from a local Windows HelixSR 3.4.1 `--vulkan` build with verified identical weights.
+For developers curious about how this was put together — and what it takes to reproduce with your own local artifacts:
 
-- **Next steps:** Controlled same-scene visual comparison across all four modes (`Capture comparison`), tuning fine shadow/motion/alpha details, bringing up live **4K (`1080p / 720p → 4K`)**, and exploring preparing the model directly on the PS5.
+1. **Local Model E build (PC / BC-250 reference)**: Prepared the DLSS Model E network locally with HelixSR 3.4.1 (`--vulkan` build from NVIDIA’s 310.7.0 DLL) to get the Model E weights and `wave64` Vulkan SPIR-V kernels, verified against the identical weights from my AMD BC-250 installation (*Clair Obscur: Expedition 33*).
+2. **Vulkan compute-graph capture & memory compaction**: Recorded a synthetic Vulkan evaluation using render-resolution motion vectors (`MVLowRes` / `mvlo`, matching GTA VI) to extract the exact 20 compute pipelines, descriptor layouts, weight upload offsets, and per-frame uniform buffer offsets (`jitter`, `previous jitter`, and `reset`). Pruning six internal images and staging buffers never bound by any shader cut internal 1440p VRAM from ~255 MiB down to **177.5 MiB**.
+3. **`ps5vk` driver bring-up on base PS5**: Resolved console-specific bring-up hurdles — worked around missing `R16_SFLOAT` storage image support using `R16G16_SFLOAT` (keeping the scalar in R), compiled all 20 `wave64` pipelines inside ViceFX’s compiler arena scope (`lsfg_heap_scope`) with zero arena misses, and validated five-frame temporal history and reset off-screen before going live.
+4. **Live ViceFX F4 inline integration**: Instead of using an isolated `vkQueueSubmit` (which stalls behind the game’s 30 FPS graphics queue), serialized the 18/23 compute dispatches via `ps5vk_ps5_build_inline()` directly into GTA VI’s own command buffer in `f4_apply_after`, bound live game color/depth/motion/output views via `ps5vk_ps5_set_raw_view`, rewrote in-stream PM4 barriers to ViceFX’s block fence, updated per-frame jitter/reset constants, and added `HELIXSR E` as an extra menu entry alongside `FSR4` and `FSR4 FULL` (with `Game TAA: SKIP` enabled only when a neural upscaler is active).
+
+---
+
+## Roadmap
+
+- **Live 4K & visual tuning**: Bring up live `1080p / 720p → 4K` (already validated off-screen at 5.77 ms GPU on base PS5), run controlled same-scene comparisons across all four modes (`Capture comparison`), and investigate fine shadow/motion/alpha details.
+- **External user-supplied DLL / model loader**: Design a clean ViceFX payload that ships with **zero** embedded proprietary weights or shaders and instead loads a user’s own locally built HelixSR DLL / Vulkan network pack directly from `/data/` on the PS5 — allowing anyone to reproduce it safely with their own local build.
+- **Native on-console PS5 preparation (open to HelixSR collaboration)**: Right now, preparing the Model E kernels still requires a PC. If the [HelixSR](https://github.com/lonewolf0622/HelixSR) team collaborates on a PS5 target or opens more of the setup pipeline, the long-term goal is a PS5-native builder so the console can prepare Model E (and future presets) directly on the PS5 without a PC.
 
 Read the complete story in [ANNOUNCEMENT.md](ANNOUNCEMENT.md) (English) or [ANUNCIO.md](ANUNCIO.md) (Português).
 
