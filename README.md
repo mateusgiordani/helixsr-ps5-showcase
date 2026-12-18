@@ -1,6 +1,10 @@
 # HelixSR on PS5
 
-[Português](ANUNCIO.md) · [English](ANNOUNCEMENT.md) · [Results](RESULTS.md) · [Credits](CREDITS.md)
+[Português](ANUNCIO.md) · [English](ANNOUNCEMENT.md) · [Results](RESULTS.md) · [Credits](CREDITS.md) · [Video Demo](https://youtu.be/miZkKLN0IvU)
+
+[![DLSS Model E (HelixSR) running live in GTA VI on a base PS5 via ViceFX](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
+
+*Continuous single-take video on a base PS5 (firmware 11.40): boot, payload launch, and live switching between `HELIXSR E`, `GAME TAA`, `FSR4 (SOLIZ Lite)`, and `FSR4 FULL` at 1080p → 1440p — [Watch on YouTube](https://youtu.be/miZkKLN0IvU).*
 
 I integrated NVIDIA’s DLSS Model E into GTA VI on a base PS5 using HelixSR and ViceFX. This repository documents my independent experiment and the measurements behind it.
 

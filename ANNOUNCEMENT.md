@@ -2,6 +2,10 @@
 
 **December 18, 2026 · Experimental demonstration on real hardware**
 
+[![Watch live demonstration on YouTube](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
+
+*Live single-take demonstration on a base PS5 (firmware 11.40) switching between `HELIXSR E`, `GAME TAA`, `FSR4`, and `FSR4 FULL` — [Watch on YouTube](https://youtu.be/miZkKLN0IvU).*
+
 I built [HelixSR](https://github.com/lonewolf0622/HelixSR) on my AMD BC-250 to play *Clair Obscur: Expedition 33*. Seeing Model E work there made me wonder whether I could use the compute path in ViceFX to run the same network on my PS5.
 
 I now have **NVIDIA’s DLSS Model E running live in GTA VI on a base PS5 with firmware 11.40**. To the best of my knowledge, this is the first public demonstration of that combination through ViceFX on the original PS5 system software. If you know of an earlier demonstration, please send it my way so I can credit it.

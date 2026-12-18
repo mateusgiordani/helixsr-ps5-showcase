@@ -2,6 +2,10 @@
 
 **18 de dezembro de 2026 · Demonstração experimental em hardware real**
 
+[![Assistir demonstração ao vivo no YouTube](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
+
+*Demonstração em take contínuo num PS5 base (firmware 11.40) alternando ao vivo entre `HELIXSR E`, `GAME TAA`, `FSR4` e `FSR4 FULL` — [Assistir no YouTube](https://youtu.be/miZkKLN0IvU).*
+
 Tudo começou quando compilei o [HelixSR](https://github.com/lonewolf0622/HelixSR) na minha AMD BC-250 para jogar *Clair Obscur: Expedition 33*. Depois de ver o Model E rodando ali, fiquei com uma pergunta. Se o HelixSR consegue executar essa rede como shaders de computação numa GPU AMD, será que eu conseguiria aproveitar o trabalho do ViceFX para fazer o mesmo no PS5?
 
 Hoje consegui rodar **a rede DLSS Model E da NVIDIA em GTA VI, num PS5 base com firmware 11.40**, usando os dados de cada frame do próprio jogo. Até onde consegui verificar, esta é a primeira demonstração pública dessa combinação no sistema original do PS5 via ViceFX. Se alguém tiver um registro anterior, quero conhecer e dar o devido crédito.
