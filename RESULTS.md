@@ -1,43 +1,47 @@
-# Medições no PS5 base · Base PS5 measurements
+# Base PS5 Measurements
 
-**18 Dec 2026 · GTA VI · PPSA38500 · 01002001 · PS5 11.40 · ViceFX F4 · HelixSR 3.4.1**
+**December 18, 2026 · GTA VI (`PPSA38500`, `01.002.001`) · Base PS5 Firmware 11.40 · ViceFX F4 · HelixSR 3.4.1**
 
-| Parâmetro / Metric | Resultado / Result |
+## Live `1080p → 1440p` Summary
+
+| Metric | Result |
 | --- | --- |
-| Render → output | 1920 × 1080 → 2560 × 1440 |
-| Upscaler | NVIDIA DLSS Model E via HelixSR |
-| Frame generation | ViceFX MOTION, mode 30 → 60, output 59.94 Hz |
-| Game TAA | SKIP |
-| GPU · Model E | ~2.97 ms |
-| Alocações da cadeia / Chain allocations | 177.5 MiB |
-| Janelas após a transição / Post-transition windows | 39 |
-| Chamadas com bloco inserido / Calls with block inserted | 18,172 / 18,172 |
-| Amostras de GPU / GPU samples | 305 |
-| Contador acumulado de SKIP / Cumulative SKIP counter | 18,370 frames |
+| Render → Output | 1920 × 1080 → 2560 × 1440 |
+| Upscaler | NVIDIA DLSS Model E (via HelixSR 3.4.1 Vulkan) |
+| Frame generation | ViceFX MOTION, `30 → 60` mode, 59.94 Hz output |
+| Native Game TAA | `SKIP` |
+| Model E GPU time (weighted average) | **~2.97 ms** |
+| Chain-specific VRAM allocations | **177.5 MiB** |
+| Post-transition reporting windows | **39** |
+| Calls with block inserted (windows 2–40) | **18,172 / 18,172** |
+| GPU timing samples (windows 2–40) | **305** |
+| Cumulative session TAA skips | **18,370 frames** |
 
-## Potência observada · Observed power
+## Observed APU Power (Spot Readings)
 
-| ViceFX overlay · APU | W |
+| ViceFX Overlay · APU | Power (W) |
 | --- | ---: |
-| FSR4 FULL | 220 |
-| HELIXSR E | 200 |
+| `FSR4 FULL` | 220 W |
+| `HELIXSR E` (DLSS Model E) | 200 W |
+| Observed difference | **−20 W (−9.1%)** |
 
-A leitura do HelixSR foi 20 W menor em relação aos 220 W do FSR4 FULL, uma diferença de 9,1%. Anotei essas leituras diretamente do overlay. O indicador cobre a APU, que inclui CPU e GPU. O consumo na tomada e a energia ao longo da sessão não foram medidos. O CSV registra tempos e contadores de renderização. As duas leituras de potência foram observações separadas, sem controle de cena ou duração.
+Both values were read directly from the ViceFX in-game overlay during gameplay. The APU reading covers combined CPU + GPU power. Wall power and session-wide energy averages were not measured. The CSV below records rendering timings and counters only; the two power readings were separate spot observations without a locked camera or matched measurement interval.
 
-The HelixSR reading was 20 W lower relative to the 220 W FSR4 FULL reading, a 9.1% difference. I read both values directly from the ViceFX overlay. The APU includes the CPU and GPU. I did not measure wall power or energy over time. The CSV records rendering timings and counters. The power observations were separate, with no matched scene or measurement interval.
+## Methodology & How to Read the CSV
 
-## Como ler os resultados
+The [timing CSV](ps5-1440p-skip.csv) preserves 40 roughly 15-second ViceFX reporting windows labeled `SKIP`:
 
-O [CSV](ps5-1440p-skip.csv) preserva os 40 intervalos de aproximadamente 15 segundos em que o log indicou SKIP. A primeira janela inclui a troca de RUN para SKIP e ainda registra 0,93 ms de TAA. Nas outras 39, o TAA marcou 0,00 ms. Multiplicando a média de GPU de cada uma dessas janelas pelo número de amostras e dividindo a soma por 305, cheguei a 2,97 ms. O log arredonda cada média para duas casas decimais.
+- **Window 1** captures the live transition from `RUN` to `SKIP` and still reports `0.93 ms` of native TAA.
+- **Windows 2–40** report `0.00 ms` of native TAA. Weighting each window’s rounded GPU mean by its sample count across all **305 samples** yields **2.97 ms** average GPU reconstruction time for Model E.
+- The **18,370 TAA skips** come from the session-wide cumulative TAA counter, while **18,172 / 18,172 insertions** come from the per-window upscaler counter across windows 2–40. Their collection boundaries differ slightly because they are separate counters.
+- GPU time covers the upscaler reconstruction block only; base game rendering and ViceFX MOTION frame generation have separate GPU costs.
 
-Os 18.370 skips vêm do contador de TAA acumulado da sessão inteira. Já as 18.172 inserções vêm das chamadas das 39 janelas selecionadas. Os contadores têm limites de coleta diferentes. Os dados medem o tempo da reconstrução na GPU. O custo do jogo e da geração de frames é separado. O modo 30 → 60 inclui frames gerados.
+## In-Session Context & Limitations
 
-No mesmo teste, amostras de oito blocos registraram 2,28 ms no FSR4 SOLIZ Lite e 4,06 ms no FSR4 FULL. A câmera e a cena variaram. Esses números servem como contexto e não permitem concluir qual modelo entrega a melhor qualidade. O teste ao vivo publicado é em 1440p. A medição anterior em 4K foi feita fora da tela.
+- Short 8-block samples recorded during the same session measured **2.28 ms** for `FSR4 SOLIZ Lite` and **4.06 ms** for `FSR4 FULL`. Because camera angle and scene content varied between those brief samples, they provide rough context only and are not a controlled same-scene benchmark.
+- **Live validation here covers `1080p → 1440p` only.** Earlier 4K tests (`1080p → 4K` and `720p → 4K`) were executed off-screen; live 4K integration is planned as a next step.
+- Texture streaming on this console returned to normal after switching `kstuff` versions.
 
-## How to read the results
+---
 
-The [CSV](ps5-1440p-skip.csv) covers 40 roughly 15-second reporting windows labeled SKIP. Window 1 includes the transition from RUN and still recorded 0.93 ms of TAA. Windows 2–40 reported 0.00 ms of TAA. Weighting their rounded GPU means by sample count gives 2.97 ms across 305 samples.
-
-The session-wide TAA counter recorded 18,370 skips. The separate upscaler counter recorded 18,172 insertions across the 39 post-transition windows. Their reporting boundaries differ. GPU time covers reconstruction only. Game rendering and frame generation have separate costs. The 30 → 60 mode includes generated frames.
-
-Short eight-block samples in the same session measured 2.28 ms for FSR4 SOLIZ Lite and 4.06 ms for FSR4 FULL. The camera and scene varied. These readings provide context only. Live results here cover 1440p. The earlier 4K test ran off-screen.
+[Back to README](README.md) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Credits](CREDITS.md)

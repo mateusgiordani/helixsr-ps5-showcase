@@ -1,34 +1,39 @@
-# Créditos · Credits
+# Credits & Acknowledgments
 
-## O que cada projeto trouxe · Project contributions
+## Core Projects & Contributions
 
-| Projeto / Project | Contribuição / Contribution |
+| Project / Author | Contribution |
 | --- | --- |
-| Este port / This port | Integração do Model E ao ViceFX, histórico temporal, menu e testes no PS5 base. / Model E integration into ViceFX, temporal history, menu integration and base PS5 testing. |
-| [NVIDIA](https://github.com/NVIDIA/DLSS) | Rede DLSS Model E e pesos originais. / Original DLSS Model E network and weights. |
-| [lonewolf0622 · HelixSR](https://github.com/lonewolf0622/HelixSR) | Preparação local e execução da rede com shaders de computação. / Local model preparation and compute shader implementation. |
-| [windystrife · ViceFX](https://github.com/windystrife/ps5-vicefx) | Integração F4, FSR4 no PS5 e treinamento do SOLIZ Lite. / F4 runtime, FSR4 on PS5 and SOLIZ Lite training. |
-| [Swordpdf · ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) | Base do projeto, menu, apresentação e geração de frames MOTION. / Project foundation, menu, presentation and MOTION frame generation. |
-| [Mihawk-99 · PS5 Vulkan](https://github.com/mihawk-99/PS5_Vulkan) e [Mesa/RADV](https://mesa3d.org/) | Driver Vulkan e infraestrutura gráfica. / Vulkan driver and graphics infrastructure. |
-| [AMD GPUOpen](https://gpuopen.com/) | FidelityFX, FSR e tecnologias de referência. / FidelityFX, FSR and reference technologies. |
-| [ps5-payload-dev](https://github.com/ps5-payload-dev/sdk) e [Swordpdf · PS5SX2](https://github.com/Swordpdf/PS5SX2) | SDK e ferramentas de compilação. / SDK and build tooling. |
-| [OptiScaler](https://github.com/optiscaler/OptiScaler) e comunidade BC-250 | Ambiente de referência no PC e testes em Linux. / PC reference environment and Linux testing. |
+| **This port** | Integration of DLSS Model E into ViceFX F4, temporal history handling, menu integration, and base PS5 validation |
+| **[NVIDIA](https://github.com/NVIDIA/DLSS)** | Original DLSS Model E neural network architecture and weights |
+| **[lonewolf0622 · HelixSR](https://github.com/lonewolf0622/HelixSR)** | Local model preparation and AMD compute shader implementation |
+| **[windystrife · ViceFX](https://github.com/windystrife/ps5-vicefx)** | ViceFX F4 inline runtime, FSR4 on PS5, `SKIP TAA`, and SOLIZ Lite training |
+| **[Swordpdf · ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg)** | Payload foundation, in-game menu, presentation layer, and MOTION frame generation |
+| **[Mihawk-99 · PS5 Vulkan](https://github.com/mihawk-99/PS5_Vulkan) & [Mesa/RADV](https://mesa3d.org/)** | PS5 Vulkan driver (`ps5vk`) and Mesa/ACO compiler infrastructure |
+| **[AMD GPUOpen](https://gpuopen.com/)** | FidelityFX, FSR, and reference upscaling/frame-generation technologies |
+| **[ps5-payload-dev](https://github.com/ps5-payload-dev/sdk) & [Swordpdf · PS5SX2](https://github.com/Swordpdf/PS5SX2)** | PS5 payload SDK and cross-compilation tooling |
+| **[OptiScaler](https://github.com/optiscaler/OptiScaler) & BC-250 Community** | Reference PC/Linux testing environment |
 
-## Comunidade PS5 · PS5 community
+## PS5 Scene & Upstream Community
 
-Os seguintes nomes fazem parte dos agradecimentos do [ViceFX](https://github.com/windystrife/ps5-vicefx#contributors) e da base [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg). Os projetos originais detalham cada contribuição. O reconhecimento abaixo inclui trabalho anterior, relatos e testes. Não implica participação direta neste port.
+The following contributors are credited in upstream [ViceFX](https://github.com/windystrife/ps5-vicefx#contributors) and [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg). Please refer to those upstream repositories for detailed attribution. These acknowledgments recognize prior code, research, reports, and testing — they do not imply direct participation in or endorsement of this port.
 
-These acknowledgments cover upstream code, research, reports and testing. They do not imply direct participation in or endorsement of this port.
+- **Firmware, video, tools & testing** — bsk193, hadobedo, dr00tb, thenayr, dilalej, illusionyy, matteobakalli, syedshaazam6-dev, XarquiZ, artjsalina5, unsuns06, iliyanpetevpetrov, JMUtechnologies, Alez36, Dreh42, emrankha97, Aznracer.
+- **Rendering, HUD, resolution & motion** — arctco, ljk1291, VibePorter, emoose, idarius, holdmysocks, newHeath.
+- **Patches, research & diagnostics** — Lilpez ([LPZ Framegen](https://github.com/Lilpez/LPZ-Framegen)), ZiZc3 ([VI-Patch](https://github.com/ZiZc3/VI-Patch)), Roospi22, OverkillLabs3, Kemerd ([Broadside-RT](https://github.com/Kemerd/Broadside-RT)), HSgod, Eizovoid, leomars32012-cyber, TaPiOn-, Tombons.
+- **Game graphics settings** — larp / kittygasm for the graphics settings format and keys referenced by ViceFX.
+- **Telemetry & UI** — X1NONs ([PrefBar](https://github.com/X1NONs/PrefBar)), [OnionHEN Mod](https://github.com/windystrife/onionhen-mod), and DejaVu Fonts.
+- **Console infrastructure** — Teams and contributors behind `kstuff`, ELF Loader, ShadowMountPlus, and the PS5 logging/FTP services used during hardware testing.
 
-- **Firmware, vídeo, ferramentas e testes / Firmware, video, tools and testing** — bsk193, hadobedo, dr00tb, thenayr, dilalej, illusionyy, matteobakalli, syedshaazam6-dev, XarquiZ, artjsalina5, unsuns06, iliyanpetevpetrov, JMUtechnologies, Alez36, Dreh42, emrankha97, Aznracer.
-- **Renderização, HUD, resolução e movimento / Rendering, HUD, resolution and motion** — arctco, ljk1291, VibePorter, emoose, idarius, holdmysocks, newHeath.
-- **Patches, pesquisa e diagnóstico / Patches, research and diagnostics** — Lilpez ([LPZ Framegen](https://github.com/Lilpez/LPZ-Framegen)), ZiZc3 ([VI-Patch](https://github.com/ZiZc3/VI-Patch)), Roospi22, OverkillLabs3, Kemerd ([Broadside-RT](https://github.com/Kemerd/Broadside-RT)), HSgod, Eizovoid, leomars32012-cyber, TaPiOn-, Tombons.
-- **Configurações gráficas / Graphics settings** — larp / kittygasm pelo formato e pelas chaves do arquivo de configurações que o ViceFX adotou como referência. / The settings file format and keys used as a reference by ViceFX.
-- **Telemetria e interface / Telemetry and UI** — X1NONs ([PrefBar](https://github.com/X1NONs/PrefBar)), [OnionHEN Mod](https://github.com/windystrife/onionhen-mod) e DejaVu Fonts.
-- **Infraestrutura da cena / Scene infrastructure** — equipes e colaboradores de kstuff, ELF Loader, ShadowMountPlus e dos serviços de logs e FTP usados no console.
+## Related Work
 
-## Trabalho relacionado · Related work
+- **[dmorazasanchez · KytyPS5 Native](https://github.com/dmorazasanchez/KytyPS5-Native---BC-250-HelixSR-)** documents a related Linux implementation on BC-250 building on Superkeka, MastaG, HelixSR, and Kyty. That is an independent line of work; this demonstration focuses specifically on GTA VI running on the original base PS5 system software via ViceFX.
 
-[dmorazasanchez · KytyPS5 Native](https://github.com/dmorazasanchez/KytyPS5-Native---BC-250-HelixSR-) documents a related Linux implementation, building on Superkeka, MastaG, HelixSR and Kyty. This is an independent line of work. The claim in this announcement concerns GTA VI on the original base PS5 system software via ViceFX.
+## Upstream Notices
 
-[HelixSR source availability](https://github.com/lonewolf0622/HelixSR/blob/main/SOURCE.md) · [Third-party notices](https://github.com/lonewolf0622/HelixSR/blob/main/THIRD_PARTY_NOTICES.md)
+- [HelixSR source availability](https://github.com/lonewolf0622/HelixSR/blob/main/SOURCE.md)
+- [HelixSR third-party notices](https://github.com/lonewolf0622/HelixSR/blob/main/THIRD_PARTY_NOTICES.md)
+
+---
+
+[Back to README](README.md) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Measurements](RESULTS.md)
