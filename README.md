@@ -13,8 +13,6 @@
 | **[mateusgiordani/ps5-helixfx](https://github.com/mateusgiordani/ps5-helixfx)** | Unified **strict-BYOF** PS5 payload (`helixfx-external.elf`, built with `NODLL=1`). Built-in `nullfs` sandbox self-mount (**no ShadowMount+ dependency**), HelixSR **Model E** + **Model K**, external **FSR4 Lite / Full**, **MOTION / FSR3 / LSFG** frame generation, and the `HELIXFX` in-game menu (with the `MENU BY WINDYSTRIFE` footer). |
 | **[mateusgiordani/ps5-helixfx-packer](https://github.com/mateusgiordani/ps5-helixfx-packer)** | Standalone **BYOF pack generator & verifier** that turns your own local HelixSR / FSR4 builds into `.hxbin` / `.f4bin` packs for the payload. |
 
-> **Availability:** Both repositories are currently **private** while the owner finishes pre-release review. The links above will work once they are made public.
-
 > **Strict BYOF (Bring Your Own Files) & GPL-3.0:** `ps5-helixfx` is a GPL-3.0 fork of [ViceFX](https://github.com/windystrife/ps5-vicefx). It ships with **zero** proprietary weights, shaders, or DLLs. You build your own packs locally from software you legitimately own, using `ps5-helixfx-packer`. This is an **independent community project** with **no affiliation with, or endorsement from, NVIDIA, AMD, Sony, or Rockstar**.
 
 ---
@@ -115,10 +113,10 @@ This independent experiment executes **NVIDIA’s DLSS Model E and Model K** neu
 - ✅ **DLSS Model K (Preset K Transformer, `HXPS5K01`)** live on base PS5, including `MOTION x2` frame generation (`29.98 → 59.96 fps`).
 - ✅ **Zero ShadowMount+ dependency** — built-in `nullfs` sandbox self-mount.
 - ✅ **Controlled same-scene comparison** across all four modes (lossless capture above).
+- ✅ **Public release** of `ps5-helixfx` (`v1.0.0`) and `ps5-helixfx-packer`.
 
 **Next:**
 
-- **Public release** of `ps5-helixfx` and `ps5-helixfx-packer` after pre-release review.
 - **Controlled same-scene power comparison** (the Dec 18 APU figures are still spot readings) and further fine shadow/motion/alpha investigation.
 - **Native on-console PS5 preparation (open to HelixSR collaboration)**: Preparing the kernels still requires a PC. If the [HelixSR](https://github.com/lonewolf0622/HelixSR) team collaborates on a PS5 target or opens more of the setup pipeline, the long-term goal is a PS5-native builder.
 

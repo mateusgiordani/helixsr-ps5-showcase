@@ -1,6 +1,6 @@
 # Base PS5 Measurements
 
-Payload: [**ps5-helixfx**](https://github.com/mateusgiordani/ps5-helixfx) (strict-BYOF, GPL-3.0) · Pack tool: [**ps5-helixfx-packer**](https://github.com/mateusgiordani/ps5-helixfx-packer) · *(both repositories are private during pre-release review)*
+Payload: [**ps5-helixfx**](https://github.com/mateusgiordani/ps5-helixfx) (strict-BYOF, GPL-3.0) · Pack tool: [**ps5-helixfx-packer**](https://github.com/mateusgiordani/ps5-helixfx-packer)
 
 1. [Capture 01 — lossless same-scene comparison, `720p → 1440p` (Dec 21, 2026)](#capture-01--lossless-same-scene-comparison-720p--1440p)
 2. [Original bring-up — Model E live, `1080p → 1440p` (Dec 18, 2026)](#original-bring-up--model-e-live-1080p--1440p)

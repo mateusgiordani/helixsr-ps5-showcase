@@ -2,7 +2,7 @@
 
 **December 18, 2026 · Experimental demonstration on real hardware**
 
-> **Update (December 21, 2026):** This post is kept as the original Model E bring-up story. The project has since moved to the strict-BYOF payload [**ps5-helixfx**](https://github.com/mateusgiordani/ps5-helixfx) and the pack tool [**ps5-helixfx-packer**](https://github.com/mateusgiordani/ps5-helixfx-packer) (both private during pre-release review), now with DLSS **Model K** (`HXPS5K01`) as well. See the lossless same-scene comparison in [README.md](README.md) and [RESULTS.md](RESULTS.md).
+> **Update (December 21, 2026):** This post is kept as the original Model E bring-up story. The project has since moved to the strict-BYOF payload [**ps5-helixfx**](https://github.com/mateusgiordani/ps5-helixfx) and the pack tool [**ps5-helixfx-packer**](https://github.com/mateusgiordani/ps5-helixfx-packer), now with DLSS **Model K** (`HXPS5K01`) as well. See the lossless same-scene comparison in [README.md](README.md) and [RESULTS.md](RESULTS.md).
 
 [![Watch live demonstration on YouTube](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
 

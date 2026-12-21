@@ -7,8 +7,6 @@
 | **[mateusgiordani/ps5-helixfx](https://github.com/mateusgiordani/ps5-helixfx)** | Unified strict-BYOF PS5 payload (`helixfx-external.elf`, `NODLL=1`): built-in `nullfs` sandbox self-mount (no ShadowMount+ dependency), HelixSR Model E + Model K, external FSR4 Lite/Full, MOTION/FSR3/LSFG, `HELIXFX` in-game menu with the `MENU BY WINDYSTRIFE` footer. GPL-3.0 fork of [ViceFX](https://github.com/windystrife/ps5-vicefx). |
 | **[mateusgiordani/ps5-helixfx-packer](https://github.com/mateusgiordani/ps5-helixfx-packer)** | Standalone BYOF pack generator & verifier for `.hxbin` / `.f4bin`. |
 
-Both repositories are currently private while the owner finishes pre-release review.
-
 ## Core Projects & Contributions
 
 | Project / Author | Contribution |
