@@ -1,10 +1,64 @@
-# NVIDIA DLSS (Model E) on PlayStation 5
+# NVIDIA DLSS Model E & Model K on PlayStation 5
 
-**Live neural reconstruction running in GTA VI on a base PS5 (native PS5 system software, firmware 11.40) via HelixSR, ViceFX and ps5vk.**
+**Live neural reconstruction in GTA VI (`PPSA38500`) on a base PS5 (native PS5 system software, firmware 11.40), now with both DLSS Model E (Preset E, CNN, `NT16`) and Model K (Preset K, Transformer, `HXPS5K01`), running via [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx).**
 
-[Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Measurements](RESULTS.md) · [Full Credits](CREDITS.md)
+[**ps5-helixfx** (payload)](https://github.com/mateusgiordani/ps5-helixfx) · [**ps5-helixfx-packer** (BYOF pack tool)](https://github.com/mateusgiordani/ps5-helixfx-packer) · [Lossless Comparison](#lossless-same-scene-comparison-720p--1440p) · [Measurements](RESULTS.md) · [Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Full Credits](CREDITS.md)
 
 ---
+
+## Project Repositories
+
+| Repository | What it is |
+| --- | --- |
+| **[mateusgiordani/ps5-helixfx](https://github.com/mateusgiordani/ps5-helixfx)** | Unified **strict-BYOF** PS5 payload (`helixfx-external.elf`, built with `NODLL=1`). Built-in `nullfs` sandbox self-mount (**no ShadowMount+ dependency**), HelixSR **Model E** + **Model K**, external **FSR4 Lite / Full**, **MOTION / FSR3 / LSFG** frame generation, and the `HELIXFX` in-game menu (with the `MENU BY WINDYSTRIFE` footer). |
+| **[mateusgiordani/ps5-helixfx-packer](https://github.com/mateusgiordani/ps5-helixfx-packer)** | Standalone **BYOF pack generator & verifier** that turns your own local HelixSR / FSR4 builds into `.hxbin` / `.f4bin` packs for the payload. |
+
+> **Availability:** Both repositories are currently **private** while the owner finishes pre-release review. The links above will work once they are made public.
+
+> **Strict BYOF (Bring Your Own Files) & GPL-3.0:** `ps5-helixfx` is a GPL-3.0 fork of [ViceFX](https://github.com/windystrife/ps5-vicefx). It ships with **zero** proprietary weights, shaders, or DLLs. You build your own packs locally from software you legitimately own, using `ps5-helixfx-packer`. This is an **independent community project** with **no affiliation with, or endorsement from, NVIDIA, AMD, Sony, or Rockstar**.
+
+---
+
+## Lossless Same-Scene Comparison (`720p → 1440p`)
+
+**December 21, 2026 · base PS5 · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` build `s8.105`**
+
+Real display scanout captured losslessly (`3840 × 2160`, SDR 8-bit → RGB PNG) in **one session, same frozen scene** (fixed camera, time of day stopped, no game restart). All 4 modes: **FG OFF, RCAS OFF, color grade OFF, `fsr4-skip-taa` ON, `0` errors / build fails / skipped frames.**
+
+![2x2 overview: Game TAA, HELIXSR E (NT16), FSR4 Full, HELIXSR K at 720p to 1440p on a base PS5](images/panel_overview_2x2.png)
+
+*Full-scene 2×2 overview — top-left `GAME TAA`, top-right `HELIXSR E (NT16)`, bottom-left `FSR4 Full (P5h_33)`, bottom-right `HELIXSR K (HXPS5K01)`. Click for the full-resolution `3840 × 2160` image.*
+
+![Pixel-exact 2x/3x nearest-neighbor zoom of 4 static ROIs across all 4 modes](images/panel_crops_2x_3x.png)
+
+*Four static regions at pixel-exact `2×` / `3×` nearest-neighbor zoom (no filtering): distant bridge & cables, foliage & boathouse siding, ice cooler cans & wood deck, propane tank `"amigas"` text & shadow. Click for the full-resolution `3840 × 3048` panel.*
+
+| Base PS5 · `1280×720 → 2560×1440` | **Game TAA** (native) | **HELIXSR E** (`NT16`, `fc3b446c`) | **FSR4 Full** (`P5h_33`, `283689c9`) | **HELIXSR K** (`HXPS5K01`, `a2915641`, no D2) |
+| --- | ---: | ---: | ---: | ---: |
+| Upscaler GPU (min–avg) | — | **1.98–2.03 ms** | 4.00–4.12 ms | 5.04–5.20 ms |
+| FPS (15 s avg, FG OFF) | **47.27** | 46.96 | 46.53 | 43.66 |
+| Chain VRAM | 0 MiB | **142.5 MiB** | 149.7 MiB | 263.68 MiB |
+| Kernels / warm cache load | — | 16 Wave32 / 221 ms | 14 / **214 ms** | 34 Wave32 (`33+1`) / 512 ms |
+| Laplacian — global (HUD excluded) | 39.23 | 93.91 | 72.70 | **120.70** (`3.08×` TAA) |
+| Laplacian — ROI 1 bridge & cables | 39.31 | 102.19 | 100.50 | **186.31** (`4.74×` TAA, `+85%` vs FSR4 Full) |
+| Laplacian — ROI 2 foliage & siding | 33.08 | 90.69 | 58.72 | **117.58** (`3.55×` TAA, `+100%` vs FSR4 Full) |
+| Laplacian — ROI 3 cooler & deck | 220.12 | 404.13 | 338.87 | **419.24** |
+| Laplacian — ROI 4 propane `"amigas"` | 78.11 | 218.79 | 161.91 | **225.83** |
+| Errors / build fails / skipped | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+**HELIXSR K + `MOTION x2` frame generation (separate FG-ON validation, 1440p):** `4.72–4.80 ms` HXK + `4.79–4.89 ms` FG, locking **`29.98 → 59.96 fps`**, `263.7 MiB` chain + `178 MiB` FG pool, `118+ MiB` free kernel RAM.
+
+- **HELIXSR E (`NT16`)** costs about **half** the GPU time of FSR4 Full and runs at practically native-TAA frame rate (`46.96` vs `47.27 fps`), while measuring sharper than FSR4 Full in every region.
+- **HELIXSR K** is the sharpest mode in all four regions and keeps the thin bridge cables most continuous, at `5.04–5.20 ms`.
+- **FSR4 Full** is a clear step up from TAA, but softer than E and K on micro-detail.
+
+> **How to read the numbers:** Laplacian variance measures **high-frequency energy** — higher means sharper, but it is **not** a standalone perceptual fidelity score (aliasing and noise also raise it). Camera, time of day and all 4 cropped ROIs are **100% static**; the character plays a minor idle animation (most visible in `03_fsr4_full`), which is why the ROIs avoid him. Full method and per-mode details are in [RESULTS.md](RESULTS.md).
+
+---
+
+## Original Bring-Up Proof (December 18, 2026 · Model E · `1080p → 1440p`)
+
+The first live demonstration, recorded before the BYOF loader existed. Kept here as the original bring-up proof.
 
 [![NVIDIA DLSS Model E (HelixSR) running live in GTA VI on a base PS5 via ViceFX](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
 
@@ -12,22 +66,7 @@
 
 > **Note on the demo video:** Many of the UI/transition glitches visible in the video (such as brief flash/dark transition frames when toggling upscalers live, the weapon wheel popping up on menu button combos, or minor HUD/overlay quirks) come from the experimental ViceFX hook and live-switching layer — **not** from the DLSS Model E reconstruction network itself.
 
----
-
-## How DLSS Runs on PlayStation 5
-
-This independent experiment executes **NVIDIA’s DLSS Model E** neural network directly on a **base PlayStation 5’s RDNA2 GPU** under the original PS5 system software (no Linux, no external PC streaming):
-
-- **Compute shaders on PS5 (`HelixSR` + `ps5vk`)**: Reuses the Vulkan SPIR-V compute shaders and Model E weights prepared locally with [HelixSR 3.4.1](https://github.com/lonewolf0622/HelixSR) (from NVIDIA’s 310.7.0 DLSS DLL), compiled natively on the console through Mihawk-99’s Mesa/ACO-based [PS5 Vulkan (`ps5vk`)](https://github.com/mihawk-99/PS5_Vulkan) driver.
-- **Zero-queue inline injection (`ViceFX F4`)**: Integrated into [ViceFX](https://github.com/windystrife/ps5-vicefx)’s inline compute-chain path (`ps5vk_ps5_build_inline`), recording Model E directly into GTA VI’s own graphics command buffer with per-frame jitter, temporal history tracking, and reset handling.
-- **Live game inputs & native TAA replacement**: Reads GTA VI’s real-time HDR color, depth, and render-resolution motion vectors, writes the reconstructed 1440p output directly into the game’s upscaler target, and skips the game’s native TAA dispatches (`Game TAA: SKIP`).
-- **Side-by-side in-game switching (modified ViceFX)**: I made light modifications to ViceFX for extra flexibility during testing — expanding the menu and pipeline/descriptor setup so **`HELIXSR E (DLSS Model E)`** sits alongside **`GAME TAA`**, **`FSR4 (SOLIZ Lite)`**, and **`FSR4 FULL (FSR 4.1.2)`** (`L1 + R1 + touchpad`), gating **`Game TAA: SKIP`** so it is only toggleable when a neural upscaler is active, and keeping **ViceFX MOTION** frame generation available alongside it.
-
----
-
-## Base PS5 Live Measurements (`1080p → 1440p`)
-
-**Live validation currently covers `1920 × 1080 → 2560 × 1440` only.** A live 4K build is planned next (earlier 4K tests ran off-screen).
+### Base PS5 Live Measurements (`1080p → 1440p`, Dec 18)
 
 | Base PS5 · Firmware 11.40 · GTA VI (`PPSA38500`) | Live Observation |
 | --- | --- |
@@ -44,24 +83,46 @@ This independent experiment executes **NVIDIA’s DLSS Model E** neural network 
 
 ---
 
+## How DLSS Runs on PlayStation 5
+
+This independent experiment executes **NVIDIA’s DLSS Model E and Model K** neural networks directly on a **base PlayStation 5’s RDNA2 GPU** under the original PS5 system software (no Linux, no external PC streaming):
+
+- **Compute shaders on PS5 (`HelixSR` + `ps5vk`)**: Reuses Vulkan SPIR-V compute shaders and weights prepared locally with [HelixSR](https://github.com/lonewolf0622/HelixSR) from the user’s own DLSS DLL, compiled natively on the console through Mihawk-99’s Mesa/ACO-based [PS5 Vulkan (`ps5vk`)](https://github.com/mihawk-99/PS5_Vulkan) driver — now as Wave32 kernels (16 for Model E `NT16`, 33+1 for Model K).
+- **Strict BYOF packs**: Nothing proprietary is embedded in the payload. Users build `.hxbin` (HelixSR) and `.f4bin` (FSR4) packs locally with [`ps5-helixfx-packer`](https://github.com/mateusgiordani/ps5-helixfx-packer); [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx) loads and verifies them from the console at runtime.
+- **Zero-queue inline injection (`ViceFX F4`)**: Integrated into [ViceFX](https://github.com/windystrife/ps5-vicefx)’s inline compute-chain path (`ps5vk_ps5_build_inline`), recording the network directly into GTA VI’s own graphics command buffer with per-frame jitter, temporal history tracking, and reset handling.
+- **Live game inputs & native TAA replacement**: Reads GTA VI’s real-time HDR color, depth, and render-resolution motion vectors, writes the reconstructed output directly into the game’s upscaler target, and skips the game’s native TAA dispatches (`Game TAA: SKIP` / `fsr4-skip-taa`).
+- **Side-by-side in-game switching**: The `HELIXFX` menu switches live between **`HELIXSR E`**, **`HELIXSR K`**, **`GAME TAA`**, **`FSR4` Lite / Full**, with **MOTION / FSR3 / LSFG** frame generation available alongside.
+
+---
+
 ## How It Was Built (Overview)
 
-For developers curious about how this was put together — and what it takes to reproduce with your own local artifacts:
-
-1. **Local Model E build (PC / BC-250 reference)**: Prepared the DLSS Model E network locally with HelixSR 3.4.1 (`--vulkan` build from NVIDIA’s 310.7.0 DLL) to get the Model E weights and `wave64` Vulkan SPIR-V kernels, verified against the identical weights from my AMD BC-250 installation (*Clair Obscur: Expedition 33*).
-2. **Vulkan compute-graph capture & memory compaction**: Recorded a synthetic Vulkan evaluation using render-resolution motion vectors (`MVLowRes` / `mvlo`, matching GTA VI) to extract the exact 20 compute pipelines, descriptor layouts, weight upload offsets, and per-frame uniform buffer offsets (`jitter`, `previous jitter`, and `reset`). Pruning six internal images and staging buffers never bound by any shader cut internal 1440p VRAM from ~255 MiB down to **177.5 MiB**.
-3. **`ps5vk` driver bring-up on base PS5**: Resolved console-specific bring-up hurdles — worked around missing `R16_SFLOAT` storage image support using `R16G16_SFLOAT` (keeping the scalar in R), compiled all 20 `wave64` pipelines inside ViceFX’s compiler arena scope (`lsfg_heap_scope`) with zero arena misses, and validated five-frame temporal history and reset off-screen before going live.
-4. **Live ViceFX F4 inline integration**: Instead of using an isolated `vkQueueSubmit` (which stalls behind the game’s 30 FPS graphics queue), serialized the 18/23 compute dispatches via `ps5vk_ps5_build_inline()` directly into GTA VI’s own command buffer in `f4_apply_after`, bound live game color/depth/motion/output views via `ps5vk_ps5_set_raw_view`, rewrote in-stream PM4 barriers to ViceFX’s block fence, updated per-frame jitter/reset constants, and added `HELIXSR E` as an extra menu entry alongside `FSR4` and `FSR4 FULL` (with `Game TAA: SKIP` enabled only when a neural upscaler is active).
+1. **Local Model E build (PC / BC-250 reference)**: Prepared the DLSS Model E network locally with HelixSR 3.4.1 (`--vulkan` build from NVIDIA’s 310.7.0 DLL) to get the weights and Vulkan SPIR-V kernels, verified against the identical weights from my AMD BC-250 installation (*Clair Obscur: Expedition 33*).
+2. **Vulkan compute-graph capture & memory compaction**: Recorded a synthetic Vulkan evaluation using render-resolution motion vectors (`MVLowRes` / `mvlo`, matching GTA VI) to extract the compute pipelines, descriptor layouts, weight upload offsets, and per-frame uniform buffer offsets (`jitter`, `previous jitter`, and `reset`). Pruning internal images and staging buffers never bound by any shader cut internal 1440p VRAM from ~255 MiB to 177.5 MiB at bring-up (now **142.5 MiB** for Model E `NT16`).
+3. **`ps5vk` driver bring-up on base PS5**: Worked around missing `R16_SFLOAT` storage image support using `R16G16_SFLOAT`, compiled all pipelines inside ViceFX’s compiler arena scope (`lsfg_heap_scope`) with zero arena misses, and validated temporal history and reset off-screen before going live.
+4. **Live ViceFX F4 inline integration**: Serialized the compute dispatches via `ps5vk_ps5_build_inline()` directly into GTA VI’s own command buffer, bound live game color/depth/motion/output views, rewrote in-stream PM4 barriers to ViceFX’s block fence, and updated per-frame jitter/reset constants.
+5. **Model K (`HXPS5K01`) & Wave32**: Ported the Preset K Transformer network as 33+1 Wave32 kernels, including a `21 × s_bfe` wave-id fix (`0 LEFT`), running at `5.04–5.20 ms` at `720p → 1440p`.
+6. **BYOF payload (`ps5-helixfx`)**: Moved all model data out of the payload into user-built `.hxbin` / `.f4bin` packs, and added a built-in `nullfs` sandbox self-mount so no ShadowMount+ setup is needed.
 
 ---
 
 ## Roadmap
 
-- **Live 4K & visual tuning**: Bring up live `1080p / 720p → 4K` (already validated off-screen at 5.77 ms GPU on base PS5), run controlled same-scene comparisons across all four modes (`Capture comparison`), and investigate fine shadow/motion/alpha details.
-- **External user-supplied DLL / model loader**: Design a clean ViceFX payload that ships with **zero** embedded proprietary weights or shaders and instead loads a user’s own locally built HelixSR DLL / Vulkan network pack directly from `/data/` on the PS5 — allowing anyone to reproduce it safely with their own local build.
-- **Native on-console PS5 preparation (open to HelixSR collaboration)**: Right now, preparing the Model E kernels still requires a PC. If the [HelixSR](https://github.com/lonewolf0622/HelixSR) team collaborates on a PS5 target or opens more of the setup pipeline, the long-term goal is a PS5-native builder so the console can prepare Model E (and future presets) directly on the PS5 without a PC.
+**Shipped:**
 
-Read the complete story in [ANNOUNCEMENT.md](ANNOUNCEMENT.md) (English) or [ANUNCIO.md](ANUNCIO.md) (Português).
+- ✅ **External BYOF loader** — `helixfx-external.elf` (`NODLL=1`) with zero embedded proprietary weights/shaders, loading user-built `.hxbin` / `.f4bin` packs ([`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx) + [`ps5-helixfx-packer`](https://github.com/mateusgiordani/ps5-helixfx-packer)).
+- ✅ **6 resolution pairs** supported by the BYOF packs.
+- ✅ **DLSS Model K (Preset K Transformer, `HXPS5K01`)** live on base PS5, including `MOTION x2` frame generation (`29.98 → 59.96 fps`).
+- ✅ **Zero ShadowMount+ dependency** — built-in `nullfs` sandbox self-mount.
+- ✅ **Controlled same-scene comparison** across all four modes (lossless capture above).
+
+**Next:**
+
+- **Public release** of `ps5-helixfx` and `ps5-helixfx-packer` after pre-release review.
+- **Controlled same-scene power comparison** (the Dec 18 APU figures are still spot readings) and further fine shadow/motion/alpha investigation.
+- **Native on-console PS5 preparation (open to HelixSR collaboration)**: Preparing the kernels still requires a PC. If the [HelixSR](https://github.com/lonewolf0622/HelixSR) team collaborates on a PS5 target or opens more of the setup pipeline, the long-term goal is a PS5-native builder.
+
+Read the original story in [ANNOUNCEMENT.md](ANNOUNCEMENT.md) (English) or [ANUNCIO.md](ANUNCIO.md) (Português).
 
 ---
 
@@ -71,11 +132,11 @@ This experiment only exists because of the foundation built by the PS5 homebrew,
 
 | Project / Author | Contribution |
 | --- | --- |
-| **[lonewolf0622 · HelixSR](https://github.com/lonewolf0622/HelixSR)** | Local Model E preparation and AMD compute shader implementation |
-| **[windystrife · ViceFX](https://github.com/windystrife/ps5-vicefx)** | ViceFX F4 inline runtime, FSR4 on PS5, `SKIP TAA`, and SOLIZ Lite |
+| **[lonewolf0622 · HelixSR](https://github.com/lonewolf0622/HelixSR)** | Local Model E / Model K preparation and AMD compute shader implementation |
+| **[windystrife · ViceFX](https://github.com/windystrife/ps5-vicefx)** | ViceFX F4 inline runtime, FSR4 on PS5, `SKIP TAA`, SOLIZ Lite, and the in-game menu (`MENU BY WINDYSTRIFE`) that `ps5-helixfx` forks |
 | **[Swordpdf · ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) & [PS5SX2](https://github.com/Swordpdf/PS5SX2)** | Payload foundation, in-game menu, presentation, MOTION frame generation, and build tooling |
 | **[Mihawk-99 · PS5 Vulkan](https://github.com/mihawk-99/PS5_Vulkan) & [Mesa/RADV](https://mesa3d.org/)** | PS5 Vulkan driver (`ps5vk`) and Mesa/ACO shader compiler infrastructure |
-| **[NVIDIA](https://github.com/NVIDIA/DLSS)** | Original DLSS Model E neural network and weights |
+| **[NVIDIA](https://github.com/NVIDIA/DLSS)** | Original DLSS Model E / Model K neural networks and weights |
 | **[AMD GPUOpen](https://gpuopen.com/)** | FidelityFX, FSR, and reference upscaling/frame-generation technologies |
 | **[ps5-payload-dev](https://github.com/ps5-payload-dev/sdk)** | PS5 payload SDK and toolchain |
 | **[OptiScaler](https://github.com/optiscaler/OptiScaler) & BC-250 Community** | Reference PC/Linux testing environment |
@@ -85,4 +146,4 @@ See [CREDITS.md](CREDITS.md) for the complete list of PS5 scene contributors, re
 
 ---
 
-> **Disclaimer:** This repository contains documentation and timing measurements only. It does **not** distribute executables, payloads, model weights, proprietary shaders, or game files. Independent technical demonstration with no affiliation with or endorsement from NVIDIA, Sony, AMD, or Rockstar.
+> **Disclaimer:** This repository contains documentation, screenshots, and timing measurements only. It does **not** distribute executables, payloads, model weights, proprietary shaders, DLLs, `.hxbin` / `.f4bin` packs, or game files. The code lives in [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx) and [`ps5-helixfx-packer`](https://github.com/mateusgiordani/ps5-helixfx-packer) (GPL-3.0, strict BYOF). Independent community project with no affiliation with or endorsement from NVIDIA, AMD, Sony, or Rockstar.

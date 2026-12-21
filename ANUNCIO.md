@@ -2,6 +2,8 @@
 
 **18 de dezembro de 2026 · Demonstração experimental em hardware real**
 
+> **Atualização (21 de dezembro de 2026):** Este texto fica como o relato original da estreia do Model E. O projeto agora segue no payload strict-BYOF [**ps5-helixfx**](https://github.com/mateusgiordani/ps5-helixfx) e na ferramenta de pacotes [**ps5-helixfx-packer**](https://github.com/mateusgiordani/ps5-helixfx-packer) (ambos privados durante a revisão pré-lançamento), agora também com o DLSS **Model K** (`HXPS5K01`). Veja a comparação lossless na mesma cena em [README.md](README.md) e [RESULTS.md](RESULTS.md).
+
 [![Assistir demonstração ao vivo no YouTube](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
 
 *Demonstração em take contínuo num PS5 base (firmware 11.40) alternando ao vivo entre `HELIXSR E`, `GAME TAA`, `FSR4` e `FSR4 FULL` — [Assistir no YouTube](https://youtu.be/miZkKLN0IvU).*
