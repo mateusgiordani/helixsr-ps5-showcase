@@ -133,4 +133,29 @@ The [timing CSV](ps5-1440p-skip.csv) preserves 40 roughly 15-second ViceFX repor
 
 ---
 
+## Session 3: Base PS5 `4K60` Live Validation & Native `1440p → 4K` Upscaler Audit (`v1.4.1`, Dec 27, 2026)
+
+Hardware-verified on the same **Base PS5 (`CFI-1014A`, Oberon GFX1013, firmware 11.40)** with **`helixfx-external.elf` `v1.4.1`** (`6d5b4d57...`, `7,040 KiB` free in the 32 MiB early region, `NODLL=1`, zero game graphics settings modified, SDR, `59.94 Hz`, `Game TAA = SKIP` `0.00 ms` under neural upscalers, `LOCK 60 FG` + `MOTION-X`).
+
+### Native GTA VI `1440p → 4K` Upscaler Identification
+A live GPU command-buffer capture (`dcbdump-deep`, `11.24 MiB`, analyzed locally with `tools/helixsr/scale_trace.py`) during native `1440P QUALITY` (`2560×1440` render/post, Game TAA, FG OFF) isolated the exact pass scaling `2560×1440` (post-tonemap) into the `3840×2160` display scanout buffer immediately before 4K HUD composition:
+- **Filter:** **5-tap Catmull-Rom Bicubic** (classic cross pattern of 5 bilinear `image_sample_lz` taps — top, left, center, right, bottom — omitting the 4 diagonal corners; 125 instructions total).
+- **Characteristics:** Purely isotropic (no directional edge adaptation, no `min3/max3` anti-ringing clamp), post-tonemap (`1440p` post-FX stretched `1.5×` before 4K UI), very low estimated GPU cost (`~0.2–0.3 ms`).
+
+### Base PS5 Live `4K` Measurements (Dec 27, 2026)
+
+| Mode | Render → Output | Upscaler Chain GPU | Total GPU + FG (`rstat` 1 min) | FPS (Real → Total) | Pool / Free Direct Mem | Build / Insert / Errors |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| **Native `1440P QUALITY`** *(FG OFF)* | `2560×1440 → 3840×2160` | Game TAA + 5-tap Catmull-Rom | `28.52 ms` *(FG OFF)* | `35.05 fps` | `0 MiB` | — |
+| **Native Model K `4K`** *(`--ro-weights`, `R16F`, `linear`)* | `1280×720 → 3840×2160` | **`9.52 ms min / 9.59 ms avg`** | **`27.38 + 2.83 ms`** | **`34.16 → 59.54 fps`** | **`410 MiB` / `157.3 MiB` free** | `2,349` inserted, `0` refused / fails |
+| **Native Model K `4K`** *(`hxk-tiled` `64KB_R_X` A/B)* | `1280×720 → 3840×2160` | `9.51 ms min / 9.78 ms avg` | `27.70 + 2.71 ms` | `33.18 → 59.52 fps` | `418 MiB` / `145.3 MiB` free | `linear` wins (`-0.16 ms`, `-8 MiB`) |
+| **`HELIXSR K HYBRID`** *(`--ro-weights`, `R16F`, 12-tap EASU)* | `1280×720 → 1440p → 3840×2160` | **`5.48 ms min / 5.51–5.72 ms avg`** | **`23.15 + 2.71 ms`** | **`41.00 → 60.52 fps`** | **`236 MiB` / `327.3 MiB` free** | `4,018` inserted, `0` refused / fails |
+| **Model E `1080p → 4K`** *(`v1.4.0`)* | `1920×1080 → 3840×2160` | `4.27 ms min / 4.50 ms avg` | `26.64 + 3.42 ms` | `34.10 → 60.41 fps` | `320 MiB` / `177.3 MiB` free | `1,616` inserted, `0` refused / fails |
+
+### BC-250 Oberon Silicon (`AMD BC-250 RADV GFX1013`) Cross-Validation
+- **`--ro-weights` (Binding 14 `NonWritable`+`Restrict`):** `11.816 ms → 11.157 ms` (**`-0.659 ms`, `-5.58%`** at matched `1,500 MHz`, `-5.53%` at `1,400 MHz`; all 8 encoder/decoder stages faster, **`7,680/7,680` CRC32C bit-exact**).
+- **`easu_4k_fp32` (`1440p → 4K` 12-tap edge-adaptive Lanczos2 with anti-ringing):** **`0.8070 ms`** median (`200` dispatches, `2,884 B` GFX1013 Wave32 ISA, `0` LDS, `0` scratch, `0` invalid pixels across `8,294,400` pixels).
+
+---
+
 [Back to README](README.md) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Credits](CREDITS.md)

@@ -2,7 +2,7 @@
 
 **Live neural reconstruction in GTA VI (`PPSA38500`) on a base PS5 (native PS5 system software, firmware 11.40), now with both DLSS Model E (Preset E, CNN, `NT16`) and Model K (Preset K, Transformer, `HXPS5K01`), running via [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx).**
 
-[**ps5-helixfx** (payload)](https://github.com/mateusgiordani/ps5-helixfx) · [**ps5-helixfx-packer** (BYOF pack tool)](https://github.com/mateusgiordani/ps5-helixfx-packer) · [Lossless Comparison](#lossless-same-scene-comparison-720p--1440p) · [Measurements](RESULTS.md) · [Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Full Credits](CREDITS.md)
+[**ps5-helixfx** (payload)](https://github.com/mateusgiordani/ps5-helixfx) · [**ps5-helixfx-packer** (BYOF pack tool)](https://github.com/mateusgiordani/ps5-helixfx-packer) · [Base PS5 `4K60` & Native Upscaler Analysis](#base-ps5-4k60-live-validation--native-1440p--4k-upscaler-analysis-v141) · [Lossless Comparison](#lossless-same-scene-comparison-720p--1440p) · [Measurements](RESULTS.md) · [Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Full Credits](CREDITS.md)
 
 ---
 
@@ -14,6 +14,31 @@
 | **[mateusgiordani/ps5-helixfx-packer](https://github.com/mateusgiordani/ps5-helixfx-packer)** | Standalone **BYOF pack generator & verifier** that turns your own local HelixSR / FSR4 builds into `.hxbin` / `.f4bin` packs for the payload. |
 
 > **Strict BYOF (Bring Your Own Files) & GPL-3.0:** `ps5-helixfx` is a GPL-3.0 fork of [ViceFX](https://github.com/windystrife/ps5-vicefx). It ships with **zero** proprietary weights, shaders, or DLLs. You build your own packs locally from software you legitimately own, using `ps5-helixfx-packer`. This is an **independent community project** with **no affiliation with, or endorsement from, NVIDIA, AMD, Sony, or Rockstar**.
+
+---
+
+## Base PS5 `4K60` Live Validation & Native `1440p → 4K` Upscaler Analysis (`v1.4.1`)
+
+**December 27, 2026 · base PS5 (`CFI-1014A`, Oberon GFX1013) · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` `v1.4.1` · zero game graphics settings lowered**
+
+### What Rockstar natively uses to upscale `1440p → 4K`
+To benchmark our 4K reconstruction modes honestly against the game's own default `1440P QUALITY` mode, we captured a live GPU command-buffer trace (`dcbdump-deep` + `scale_trace.py`) of native `2560×1440` gameplay (Game TAA, FG OFF) outputting to the `3840×2160` display surface:
+- **Exact scaling method:** Single-pass **5-tap Catmull-Rom Bicubic** pixel shader (`5` bilinear `image_sample_lz` taps in a cross pattern — top, left, center, right, bottom — dropping the 4 corner taps of a 9-tap bicubic grid; **125 instructions** total).
+- **Pipeline position & trade-off:** Runs **after tonemapping** (`2560×1440` → directly into the `3840×2160` display scanout buffer, immediately before 4K HUD/UI composition). It is ultra-fast (`~0.2–0.3 ms` estimated), but **purely isotropic** (no edge-direction steering and no `min/max` anti-ringing clamp), and leaves the entire game post-FX chain at `1440p`.
+
+### Base PS5 Live `4K` Comparison (Same Parked Scene, Zero Game Graphics Lowered)
+
+| Mode on Base PS5 (`CFI-1014A`) | Render → Output | Upscaler GPU | Total Frame GPU + FG | FPS (Real → Total) | Pool / Free VRAM | Scaling & Quality Profile |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| **Native Game `1440P QUALITY`** *(baseline, FG OFF)* | `2560×1440 → 3840×2160` | Game TAA + 5-tap Catmull-Rom | `28.52 ms` *(no FG)* | `35.05 fps` | `0 MiB` | `1440p` post-FX + isotropic 5-tap Catmull-Rom (`125` insns, no edge steering / anti-ringing); 4K HUD. |
+| **Native DLSS Model K `4K`** *(`--ro-weights`, `R16F`, `hxk-native-4k` + `MOTION-X`)* | `1280×720 → 3840×2160` | **`9.52–9.59 ms`** | **`27.38 + 2.83 ms`** | **`34.16 → 59.54 fps`** | **`410 MiB` / `157.3 MiB` free** | Full Transformer reconstruction natively at `4K` + native `4K` post-FX & HUD — **faster GPU frame than native `1440P QUALITY` while locking `~60 fps` with FG!** |
+| **`HELIXSR K HYBRID`** *(`--ro-weights`, `R16F`, 12-tap EASU + `MOTION-X`)* | `1280×720 → 1440p → 3840×2160` | **`5.48–5.72 ms`** | **`23.15 + 2.71 ms`** | **`41.00 → 60.52 fps`** | **`236 MiB` / `327.3 MiB` free** | Model K `1440p` + 12-tap edge-adaptive Lanczos2 EASU (`min/max` anti-ringing, 16-bit linear HDR before `4K` post-FX & HUD) — **`+170 MiB` more VRAM & `-4 ms` GPU headroom** for heavy scenes. |
+| **DLSS Model E `1080p → 4K`** *(`v1.4.0` + `MOTION-X`)* | `1920×1080 → 3840×2160` | `4.27–4.50 ms` | `26.64 + 3.42 ms` | `34.10 → 60.41 fps` | `320 MiB` / `177.3 MiB` free | Higher `1080p` input with CNN 4K reconstruction; lighter than native K 4K, softer micro-detail than Model K. |
+
+Key engineering enablers behind **Native Model K `720p → 4K` + FG** fitting and hitting `~60 fps` on Base PS5 (`v1.3.2`–`v1.4.1`):
+- **Model K VRAM cut by `-144 MiB` (`554 → 410 MiB`):** Enabled `VK_FORMAT_R16_SFLOAT` storage in `ps5vk` for the 8K (`7680×4320`) history pair (`-126.6 MiB`) and shrunk the two over-allocated `8.29 MB` exposure buffers to `64 KiB` (`-16 MiB`).
+- **Read-only weights binding (`--ro-weights`, binding 14):** Separates static weights from the writable arena SSBO so the compiler emits scalar `s_buffer_load` instead of vector loads (`-41%` to `-78%` VMEM loads; **`-5.58%` bit-exact** across `7,680/7,680` CRC32C checks on AMD BC-250 Oberon silicon), paired with `ACQUIRE_MEM` (`GLK_INV`) at block start.
+- **Oberon GFX1013 Frame Gen optimization (`v1.3.3`–`v1.4.0`):** `PASS 6` specialization + static fast path, `PASS 12` batched reads (`9.5×` faster on BC-250), `PASS 8` `2×2` Guard (`-40%`), and `PASS 11` `32×8` `uimask` (`-45%`) cut Base PS5 FG cost from `~5.49 ms` → **`2.71–3.42 ms`**. Full details in [RESULTS.md](RESULTS.md).
 
 ---
 
