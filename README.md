@@ -17,9 +17,16 @@
 
 ---
 
-## Base PS5 `4K60` Live Validation & Native `1440p → 4K` Upscaler Analysis (`v1.4.1`–`v1.4.4`)
+## Base PS5 `4K60` Live Validation & Native `1440p → 4K` Upscaler Analysis (`v1.4.1`–`v1.4.5`)
 
-**December 27–28, 2026 · Base PS5 (`CFI-1014A`, Oberon GFX1013) + AMD BC-250 Oberon microbenchmark bench · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` `v1.4.1`–`v1.4.4` · zero game graphics settings lowered**
+**December 27–28, 2026 · Base PS5 (`CFI-1014A`, Oberon GFX1013) + AMD BC-250 Oberon microbenchmark bench · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` `v1.4.1`–`v1.4.5` · zero game graphics settings lowered**
+
+### `v1.4.5` Stability & Oberon Text-Legibility Highlights (Base PS5 + BC-250)
+- **Live Base PS5 qualification (`v1.4.5`, `CFI-1014A`, `2160p` SDR):** **Zero crashes, zero panics, `0.0 MiB` memory leak** across 11 consecutive `FG OFF` resets (`766.4 / 761.7 MiB`), 5 consecutive `FG ON` (`LSFG 3.1`) resets with two-phase FG reset quiescence (`655.2 / 650.5 MiB`), `6/6` live `R1` `ROCKSTAR NATIVE` round-trips, full live generator switching (`LSFG 3.1 → LSFG 4.0 [1.3 s] → MOTION [8.7 s] → FSR3 → LSFG 3.1 → FG OFF [left=0]`), `F4k` FG-OFF `6/6`, **`18/18` lossless 4K upscaler captures**, and **`Native K 720p → 4K`**.
+- **BC-250 Oberon static & panning-motion fine-text shootout (exact runtime SPIR-V, 84 characters across 5 pan speeds `1.0–4.5 px/frame` + occluder disocclusion):**
+  - **`HELIXSR K HYBRID 1080p + LS1` (anti-ringing):** **`9.35 ms`**, `53/84` static / **`49.2/84` motion** (**#1 text legibility in motion**, **`5.9×` more legible** than `720p + EASU`'s `9/84`, `0` cloth halo).
+  - **`HELIXSR E 1080p → 4K` (`W32 NT16`):** **`4.08 ms`**, **`57/84` static** / `45.7/84` motion, **cleanest disocclusion** (`4.5` vs `10.7` levels at `2.5 px/f`, zero dark trail).
+  - **`HELIXSR K HYBRID 1080p + Lanczos2-AR`:** **`9.12 ms`**, `43/84` static & motion, **lowest shimmer** (`1.35` RMS vs **`4.23–4.35` (`3×` worse)** on `EASU`).
 
 ### What Rockstar natively uses to upscale `1440p → 4K`
 To benchmark our 4K reconstruction modes honestly against the game's own default `1440P QUALITY` mode, we captured a live GPU command-buffer trace (`dcbdump-deep` + `scale_trace.py`) of native `2560×1440` gameplay (Game TAA, FG OFF) outputting to the `3840×2160` display surface:
