@@ -56,6 +56,72 @@ Key engineering enablers behind **Native Model K `720p → 4K` + FG** fitting an
 
 ---
 
+## Lossless Base PS5 `"DECLASSE BURRITO"` Shootout (`v1.4.5`, All 25 Modes, FG OFF)
+
+**December 28, 2026 · Base PS5 (`CFI-1014A`, Oberon GFX1013) · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` `v1.4.5` · `2160p` SDR · zero game graphics settings lowered**
+
+Real display scanout captured losslessly (`3840 × 2160`, `64KB_R_X`, `33,423,360 B` raw → RGB PNG, `menu=0 stats=0 banner=0` via `/data/ps5-fg-shot-clean`, game clock frozen via `/data/ps5-fg-tr-freeze`, **FG OFF**, zero errors) across two back-to-back sets on the exact **Declasse Burrito** van emblem, `"AIR CON Artists"` windshield decal, and high-contrast shirt/concrete rim edge.
+
+> **Why DLSS Model K (Transformer) exists over Model E (CNN) in GTA VI:**
+> GTA VI's raw raster carries heavy sub-pixel flicker on foliage, thin geometry, and specular edges that Rockstar hides with heavy TAA. While **`HELIXSR E 1080p → 4K`** delivers the sharpest **static** frame and fastest 4K GPU time (`4.23 ms`, `39.65 fps`), its CNN architecture cannot deliver the **temporal stability** GTA VI demands in motion (exhibiting visible sub-pixel shimmer/flicker compared to Rockstar's TAA). **DLSS Model K (Transformer)** eliminates that temporal flicker — and moving Model K from `720p` to **`1080p`** (`K HYBRID 1080p + LS1` or `Lanczos2-AR`, or `Direct Model K 1080p → 1440p`) restores full fine-text legibility on `"DECLASSE BURRITO"` with **zero clothing halo** (after the `v1.4.3b` linear anti-ringing clamp).
+
+### Batch 1 — Model K (`720p` & `1080p`, All 5 Hybrid Finishes) vs `ROCKSTAR NATIVE`, Model E `720p`, FSR4 `720p` & `GAME TAA` (`18` Shots)
+
+| Mode (Base PS5, FG OFF) | Real FPS | Upscaler GPU | Badge Sharpness (`LapVar`) | Visual Reading (`5×`) |
+| --- | ---: | ---: | ---: | --- |
+| **`ROCKSTAR NATIVE` (`1440p → 4K`)** | `36.69 fps` | Native | `112.7` | Clean reference |
+| **`K HYBRID 1080p + LS1`** *(anti-ringing)* | `36.96 fps` | `6.14 ms` | **`235.7`** | **Sharper/higher contrast than Native, zero clothing halo, Transformer temporal stability** |
+| **`K HYBRID 1080p + Lanczos2-AR`** | `37.09 fps` | `5.84 ms` | `141.2` | Cleanest zero-pack finish (lowest shimmer) |
+| **`K HYBRID 1080p + Catmull-Rom`** | `38.06 fps` | `5.34 ms` | `130.3` | Fastest `1080p` Hybrid (`+1.4 fps` vs Native), crisp text |
+| **`K HYBRID 1080p + Jinc2-AR`** | `36.85 fps` | `6.04 ms` | `153.3` | Very close to Lanczos2-AR |
+| **`K HYBRID 1080p + EASU`** | `37.17 fps` | `5.84 ms` | `232.8` | Sharp, slightly more stair-stepped / higher motion shimmer |
+| **`Direct Model K 1080p → 1440p`** | **`40.11 fps`** | **`5.01 ms`** | `106.4` | **`+3.4 fps` faster than Native**, nearly identical badge legibility |
+| **`K HYBRID 720p + LS1`** | `44.61 fps` | `5.91 ms` | `122.7` | Best `720p` mode (`+8 fps` over Native, still readable) |
+| `K HYBRID 720p` (`Lanczos2-AR` / `Jinc2-AR` / `CR` / `EASU`) | `44.7–45.3 fps` | `5.24–5.95 ms` | `78–139` | `"R-R-I"` begins merging at `720p` |
+| `Direct Model K 720p → 1440p` | `45.56 fps` | `4.82 ms` | `95.4` | Clean geometry, small text softer than `1080p` |
+| `HELIXSR E 720p → 1440p` | `46.25 fps` | `2.15 ms` | `85.1` | Beats FSR4 Full/Lite & Game TAA at `720p` |
+| `FSR4 Full / Lite / GAME TAA 720p` | `45.7–47.9 fps` | `2.30–3.97 ms` | `38.9–60.9` | `FSR4 Lite` & `GAME TAA 720p` blur small lettering |
+
+![Pixel-exact 5x nearest-neighbor zoom of the DECLASSE BURRITO emblem across 18 upscaler modes on Base PS5](images/sheet_declasse_burrito_x5.png)
+
+*Pixel-exact `5×` nearest-neighbor zoom of the `"DECLASSE BURRITO"` fender emblem across all 18 modes (Base PS5, FG OFF, zero graphics lowered).*
+
+![Pixel-exact 3x zoom of AIR CON Artists decal across 18 modes on Base PS5](images/sheet_aircon_x3.png)
+
+*Pixel-exact `3×` zoom of the `"AIR CON Artists"` decal across all 18 modes.*
+
+![Pixel-exact 4x zoom of shirt and concrete wall edge checking anti-ringing halo across 18 modes](images/sheet_shirt_halo_x4.png)
+
+*Pixel-exact `4×` zoom of the blue palm-shirt / concrete edge confirming **zero clothing halo** on `K HYBRID 1080p + LS1` and `720p + LS1`.*
+
+### Batch 2 — `1080p → 1440p` & `1080p / 720p → 4K` (`HELIXSR E`, `FSR4 Full`, `FSR4 Lite` vs `K HYBRID 1080p + LS1` & `ROCKSTAR NATIVE`)
+
+| Mode (Base PS5, FG OFF) | Real FPS | Upscaler GPU | Full-Frame PSNR-Y / SSIM-Y | Badge `Lap` | `"AIR CON"` `Lap` | Notes |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| **`HELIXSR E 1080p → 4K`** *(native 4K CNN)* | **`39.65 fps`** | **`4.23 ms`** | `31.83 dB` / `0.926` | **`232.5`** | **`192.6`** | Sharpest **static** frame & `+2.8 fps` faster than Native, but lacks Model K's Transformer temporal flicker suppression in motion. |
+| **`K HYBRID 1080p + LS1`** *(Transformer)* | `36.84 fps` | `6.06 ms` | `32.51 dB` / `0.930` | `181.0` | `153.4` | Best all-around **temporal stability + crisp text** (locks `4K60` with `1.67 ms` `LSFG 3.1`). |
+| **`ROCKSTAR NATIVE` (`1440p → 4K`)** | `36.84 fps` | Native | Reference | `111.4` | `46.1` | Stable TAA, visibly softer than E 4K and K Hybrid LS1 on decals. |
+| **`HELIXSR E 1080p → 1440p`** | **`43.42 fps`** | **`2.80 ms`** | **`33.03 dB` / `0.951`** | `85.2` | `66.0` | Outperforms FSR4 Full/Lite `1080p→1440p` by `+6 dB` PSNR-Y. |
+| **`HELIXSR E 720p → 4K`** | **`45.14 fps`** | **`4.18 ms`** | `31.92 dB` / `0.909` | `106.4` | `104.7` | `+8.3 fps` faster than Native with native 4K neural output. |
+| `FSR4 Full 1080p → 4K` | `33.41 fps` | `8.92 ms` | `26.61 dB` / `0.921` | `135.1` | `122.1` | Slower than Native (`-3.4 fps`, `2.1×` Model E 4K GPU cost) and softer on text. |
+| `FSR4 Lite 1080p → 4K` | `39.12 fps` | `4.68 ms` | `25.47 dB` / `0.914` | `107.0` | `100.1` | Slower and softer than `HELIXSR E 1080p → 4K`. |
+| `FSR4 Full 1080p → 1440p` | `41.44 fps` | `4.22 ms` | `26.88 dB` / `0.937` | `62.7` | `42.8` | Softer than `HELIXSR E 1080p → 1440p` at `+1.42 ms` higher GPU cost. |
+| `FSR4 Lite 1080p → 1440p` | `43.99 fps` | `2.40 ms` | `26.95 dB` / `0.945` | `58.8` | `39.9` | Fastest `1080p` mode, softest text. |
+
+![Pixel-exact 5x zoom of DECLASSE BURRITO across 1080p and 4K Model E, FSR4 Full, FSR4 Lite, K Hybrid LS1 and Rockstar Native](images/sheet_declasse_e_fsr4_4k_x5.png)
+
+*Pixel-exact `5×` zoom of `"DECLASSE BURRITO"` comparing `1080p → 4K`, `720p → 4K`, and `1080p → 1440p` Model E and FSR4 against `K HYBRID 1080p + LS1` and `ROCKSTAR NATIVE`.*
+
+![Pixel-exact 3x zoom of AIR CON Artists across 1080p and 4K Model E, FSR4 and K Hybrid LS1](images/sheet_aircon_e_fsr4_4k_x3.png)
+
+*Pixel-exact `3×` zoom of `"AIR CON Artists"` across the same `1080p` / `4K` set.*
+
+![Pixel-exact 4x zoom of shirt and wall edge across 1080p and 4K Model E, FSR4 and K Hybrid LS1](images/sheet_shirt_e_fsr4_4k_x4.png)
+
+*Pixel-exact `4×` zoom of the shirt / wall edge across the `1080p` / `4K` set.*
+
+---
+
 ## Lossless Same-Scene Comparison (`720p → 1440p`)
 
 **December 21, 2026 · base PS5 · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` build `s8.105`**
