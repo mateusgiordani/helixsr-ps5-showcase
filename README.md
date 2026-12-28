@@ -17,9 +17,9 @@
 
 ---
 
-## Base PS5 `4K60` Live Validation & Native `1440p → 4K` Upscaler Analysis (`v1.4.1`–`v1.4.3`)
+## Base PS5 `4K60` Live Validation & Native `1440p → 4K` Upscaler Analysis (`v1.4.1`–`v1.4.4`)
 
-**December 27, 2026 · Base PS5 (`CFI-1014A`, Oberon GFX1013) + AMD BC-250 Oberon microbenchmark bench · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` `v1.4.1`–`v1.4.3` · zero game graphics settings lowered**
+**December 27–28, 2026 · Base PS5 (`CFI-1014A`, Oberon GFX1013) + AMD BC-250 Oberon microbenchmark bench · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` `v1.4.1`–`v1.4.4` · zero game graphics settings lowered**
 
 ### What Rockstar natively uses to upscale `1440p → 4K`
 To benchmark our 4K reconstruction modes honestly against the game's own default `1440P QUALITY` mode, we captured a live GPU command-buffer trace (`dcbdump-deep` + `scale_trace.py`) of native `2560×1440` gameplay (Game TAA, FG OFF) outputting to the `3840×2160` display surface:
@@ -31,6 +31,8 @@ To benchmark our 4K reconstruction modes honestly against the game's own default
 | Mode on Base PS5 (`CFI-1014A`) | Render → Output | Upscaler GPU | Total Frame GPU + FG | FPS (Real → Total) | Pool / Free VRAM | Scaling & Quality Profile |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | **Native Game `1440P QUALITY`** *(baseline, FG OFF)* | `2560×1440 → 3840×2160` | Game TAA + 5-tap Catmull-Rom | `28.52 ms` *(no FG)* | `35.05 fps` | `0 MiB` | `1440p` post-FX + isotropic 5-tap Catmull-Rom (`125` insns, no edge steering / anti-ringing); 4K HUD. |
+| **`HELIXSR K HYBRID` (`1080p`, `EASU` / `Catmull` / `LS1-AR`) + `LSFG 3.1`** *(`v1.4.4`, live-verified)* | `1920×1080 → 1440p → 3840×2160` | **`5.37` / `5.76` / `6.02 ms`** | **`26.78–27.81 + 1.69 ms`** | **`34.0–36.2 → 59.8–60.0 fps`** | **`236–280 + 110 MiB` / `358–402 MiB` free** | **Higher `1080p` source (`+0.12 ms` K GPU, `0 MiB` extra VRAM)** — doubles small-glyph readability (`30.6% → 58.8%` on BC-250) while locking `4K60` with `LSFG 3.1`! |
+| **Direct DLSS Model K (`1080p → 1440p`) + `LSFG 3.1`** *(`v1.4.4`, live-verified)* | `1920×1080 → 2560×1440` | **`4.84 / 4.95 ms`** *(vs `4.68 / 4.83` @ `720p`)* | **`25.27 + 1.67 ms`** | **`37.0 → 59.9 fps`** *(`38.2–39.1` FG OFF)* | **`208 + 110 MiB` / `377.9 MiB` free** | Same-scene Base PS5 A/B: **`+0.12 ms`** extra Model K cost over `720p → 1440p`, sharp `1080p` input detail, `0` build fails / `0` leaks. |
 | **Native DLSS Model K `4K` + `LSFG 3.1`** *(`--ro-weights`, `lsfg.pack`, `v1.4.2`)* | `1280×720 → 3840×2160` | **`9.57–9.74 ms`** | **`27.49 + 1.71 ms`** | **`34.32 → 59.71 fps`** | **`410 + 110 MiB` / `248.6 MiB` free** | Full Transformer 4K reconstruction + **`1.71 ms` LSFG 3.1** (`-1.12 ms` FG & **`+91.3 MiB` more free VRAM** than `MOTION-X`!). |
 | **`HELIXSR K HYBRID` (`LS1`) + `LSFG 3.1`** *(`ls1.pack` + `lsfg.pack`, `v1.4.2`)* | `1280×720 → 1440p → 3840×2160` | **`5.74–5.84 ms`** | **`23.28 + 1.74 ms`** | **`40.08 → 59.3–60 fps`** | **`280 + 110 MiB` / `378.5 MiB` free** | Model K `1440p` + **`LS1` Performance + GPL linear-HDR wrapper** (`+3.45 dB` PSNR-Y over EASU for only **`+0.22 ms`** on Base PS5!). |
 | **`HELIXSR K HYBRID` (`EASU`) + `LSFG 3.1`** *(`lsfg.pack`, `v1.4.2`)* | `1280×720 → 1440p → 3840×2160` | **`5.54–5.62 ms`** | **`23.14 + 1.74 ms`** | **`40.48 → 59.3–60 fps`** | **`236 + 110 MiB` / `422.6 MiB` free** | Highest Base PS5 VRAM headroom (`358.0 MiB` largest contiguous block) + `1.74 ms` 4K frame gen. |
