@@ -122,6 +122,70 @@ Real display scanout captured losslessly (`3840 × 2160`, `64KB_R_X`, `33,423,36
 
 ---
 
+## Cross-Game Validation Outside PS5 — Clair Obscur: Expedition 33 on AMD BC-250 (Oberon GFX1013)
+
+**December 29, 2026 · AMD BC-250 · Oberon GFX1013 (12 CUs) · Bazzite 45 · Mesa 26.2.7 RADV**
+
+HelixFX Vulkan shaders ran on real UE5 frames outside GTA VI and PS5. We measured **live gameplay with stock upscalers** and then ran **HelixFX offline** on eight consecutive frames from the game. Only the live runs produced gameplay FPS.
+
+### Live Stock — `2560×1440` Output
+
+Proton Experimental ran the DX12 game through VKD3D-Proton in headless gamescope. We selected TSR in the game or used OptiScaler with HelixSR 3.4.1. The camera stayed on the continent while the party and the transparent effect moved.
+
+| Live mode | Input | GPU ms mean / p95 | Sampled FPS |
+|---|---|---:|---:|
+| TSR Low | 50% | — | 52.50 |
+| E32 Performance default | 1280×720 | 1.811 / 1.849 | 51.36 |
+| E64 Performance exact | 1280×720 | 1.890 / 1.927 | 50.47 |
+| E32 Performance DeepReuse 1:2 | 1280×720 | 1.548 / 1.813 | 51.68 |
+| K32 Performance | 1280×720 | 4.645 / 4.679 | 43.88 |
+| E32 Balanced 1:2 | 1506×847 | — | 45.74 |
+| E32 Quality 1:2 | 1705×960 | — | 41.09 |
+| E32 DLAA 1:2 configured | 2560×1440 | — | 26.63 |
+| TSR Epic | 100% | — | 25.82 |
+
+GPU times cover 128 evaluations per instrumented Performance run. A dash means no isolated timing. FPS comes from 100 MangoHud samples per mode. Small differences are inconclusive. **DeepReuse 1:2 saved 0.263 ms (14.5%)** per E32 evaluation, a candidate for further testing under matched motion.
+
+![Live TSR and HelixSR crops of foliage, party, distant structures and HUD](images/sheet_e33_bc250_stock_1440p.png)
+
+*Separate live runs at the same viewpoint. The moving effect crosses different parts of the scene in each row.*
+
+### Matched Real-Frame Vulkan Replay — `720p → 1440p` and LS1 `4K`
+
+Each HelixFX path received the same eight NGX captures with `1280×720` HDR color and inverted depth, `2560×1440` motion vectors, recorded jitter and **no reactive mask**. Stock E supplies a live reference with existing history. Replay resets history on frame 0.
+
+| Path | Single GPU ms | Repeated GPU ms | Lap | RMS | Tree Lap / RMS | Moving effect RMS |
+|---|---:|---:|---:|---:|---:|---:|
+| Stock E live output | 1.811 live | — | 8.58 | 19.94 | 11.28 / 3.83 | 29.64 |
+| E Wave32 | 3.384 | 2.041 | 7.83 | 19.96 | 9.75 / 3.97 | 29.66 |
+| E + HX-TS LOW | 4.096 | 2.594 | 8.27 | 18.73 | 9.54 / 3.40 | 27.90 |
+| E + HX-TS MED | 4.095 | 2.584 | 8.78 | 18.60 | 9.61 / 3.34 | 27.70 |
+| E + HX-TS HIGH | 4.095 | 2.585 | 9.30 | 18.57 | 9.76 / 3.35 | 27.67 |
+| K RO Wave32 | 8.142 | 4.577 | 9.82 | 19.99 | 11.06 / 3.57 | 29.76 |
+| K RO + LS1 4K | 9.861 | 5.583 | 9.26 | 19.94 | 10.44 / 3.60 | 29.67 |
+
+Single timings cover frames 1–7 with transfers between submissions. Repeated timings measure throughput on repeated inputs with evolving history. Clocks were uncontrolled. Combined timings sum stages and exclude copies between them. **Neither replay column measures gameplay FPS.**
+
+Lap measures local edge contrast. RMS measures frame-to-frame luma change, including real motion. We measured frames 2–7 at `1440p`, downsampling LS1 with Lanczos. Eight frames cannot establish long-term stability or rule out trails.
+
+![Frame 7 comparison of stock E, Wave32 E, three HX-TS levels, read-only K and K with LS1](images/sheet_e33_bc250_helixfx_replay.png)
+
+*Compare the red trees in column three with the moving transparent effect in column four.*
+
+- **HX-TS MED** reduced tree RMS from `3.97` to `3.34` (−15.9%) versus replay E, with 1.4% lower tree Lap. HIGH gave no further tree improvement.
+- **K RO Wave32** took `4.577 ms` in repeated replay, close to live K32 at `4.645 ms`. The two methods have different timing boundaries.
+- **K RO + LS1** added `1.005 ms` for `3840×2160` in the separately timed LS1 stage. Totals round independently. No obvious halos appear in this frame. Assessing ringing or recovered detail requires a 4K reference.
+
+![Full 3840×2160 K RO plus LS1 output with foreground grass and translucent effect](images/sheet_e33_bc250_k_ls1_4k.png)
+
+*Frame 7 at 4K. Open the PNG at full size to inspect the grass and character outlines.*
+
+The supplied UE5 views show no visible black ground holes of the kind seen at `720p` in GTA VI (RAGE). The engines supply different inputs and use different frame schedules. This validates the Vulkan paths on RADV, without establishing a RAGE fix or predicting PS5 timings.
+
+**Strict BYOF (bring your own files).** This study shares only measurements and PNGs. No proprietary model files, binaries or raw captures are included.
+
+---
+
 ## Lossless Same-Scene Comparison (`720p → 1440p`)
 
 **December 21, 2026 · base PS5 · firmware 11.40 · GTA VI (`PPSA38500`) · `helixfx-external.elf` build `s8.105`**
