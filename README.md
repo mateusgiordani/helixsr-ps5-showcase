@@ -1,5 +1,11 @@
 # NVIDIA DLSS Model E & Model K on PlayStation 5
 
+**HelixFX v1.4.8 is the final full release with Trainer, World and Extras.** Keep this version if you use those features. The plan for v1.4.9 Slim and v1.5 focuses on upscaling and frame generation.
+
+On Base PS5 (CFI-1014A, 12,438 MiB, FW 11.40), three GTA VI RC1 sessions with stock game graphics recorded zero crashes and zero block build failures. At 1080p to 4K with frame generation off and the dark-spot fix on MED, **HELIXSR E FAST** with Catmull-Rom averaged **3.14 ms** and **40.62 real FPS**. Unchanged direct HELIXSR E averaged **4.53 ms** and **38.32 real FPS**. These are sampled upscaler times and real frame rates in the tested scene.
+
+[See all 30 samples and generator checks](RESULTS.md#base-ps5-rc1-measurements).
+
 **Live neural reconstruction in GTA VI (`PPSA38500`) specialized for the Base PS5 (`CFI-1014A`, AMD Oberon GFX1013 — 36 CUs, 4 MiB L2, 12,438 MiB direct memory, firmware 11.40), engineered and profiled across both a real Base PS5 and an AMD BC-250 (identical Oberon GFX1013 silicon), running DLSS Model E (Preset E, CNN, `NT16`) and Model K (Preset K, Transformer, `HXPS5K01`) via [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx) with zero game graphics settings lowered.**
 
 [**ps5-helixfx** (payload)](https://github.com/mateusgiordani/ps5-helixfx) · [**ps5-helixfx-packer** (BYOF pack tool)](https://github.com/mateusgiordani/ps5-helixfx-packer) · [Base PS5 `4K60` & Native Upscaler Analysis](#base-ps5-4k60-live-validation--native-1440p--4k-upscaler-analysis-v141) · [Lossless Comparison](#lossless-same-scene-comparison-720p--1440p) · [Measurements](RESULTS.md) · [Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Full Credits](CREDITS.md)

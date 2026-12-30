@@ -1,5 +1,61 @@
 # Base PS5 Measurements
 
+## HelixFX v1.4.8
+
+**HelixFX v1.4.8 is the final full release with Trainer, World and Extras.** Keep this version if you use those features. The plan for v1.4.9 Slim and v1.5 focuses on upscaling and frame generation.
+
+On Base PS5 (CFI-1014A, 12,438 MiB, FW 11.40), three GTA VI RC1 sessions with stock game graphics recorded zero crashes and zero block build failures. At 1080p to 4K with frame generation off and the dark-spot fix on MED, **HELIXSR E FAST** with Catmull-Rom averaged **3.14 ms** and **40.62 real FPS**. Unchanged direct HELIXSR E averaged **4.53 ms** and **38.32 real FPS**. These are sampled upscaler times and real frame rates in the tested scene.
+
+With frame generation off, Catmull-Rom E FAST to 4K averaged 2.60 ms at 720p (MED), 3.14 ms at 1080p (MED) and 3.04 ms at 1440p (filter bypass). With MOTION at 1080p to 4K, Catmull-Rom, Lanczos2-AR and LS1 averaged 3.21, 3.75 and 3.85 ms respectively. K Hybrid averaged 5.71 ms with default Lanczos2-AR and 5.98 ms with LS1.
+
+- **Dark-spot fix (hx_df v2.1)** switched live through OFF, LOW, MED and HIGH at 720p. At 1080p with FG off, MED minus OFF was +0.02 ms on FAST and +0.11 ms on direct E. These differences include sampling variation.
+- **1440p native AA with E** averaged 2.69 ms and 30.63 real FPS with MOTION (0 MiB added to the 178 MiB pool). FSR3 on its own boot averaged 2.71 ms and 32.51 real FPS. Live pass 11 reported 0.0000% NaN/Inf motion vectors over 300 frames.
+- **v15a banded menu overlay** uses 17.25 MiB of scratch memory, down 6.75 MiB. The host compared 424 SDR/HDR pictures with zero differences.
+- **v146-zero-vip-overlap** uses `HXREG-LAYOUT/2`. The host compared 7 ranges against all 75 VI-Patch 1.9.5 reservations, including three Custom radio BSS ranges, and found 0 B of overlap. This checks addresses only.
+
+### Base PS5 RC1 measurements
+
+GPU columns show upscaler block times. Real FPS comes from the 15-second pacing samples and excludes generated frames. CR means Catmull-Rom, LZ means Lanczos2-AR and DF means dark-spot fix. The finish column records the requested configuration. Rows stay in capture order.
+
+| Boot | Active FG | Render to output | Mode and finish | DF | GPU min (ms) | GPU avg (ms) | Real FPS |
+|---|---|---|---|---|---:|---:|---:|
+| 1 | MOTION | 1080 to 4K | E | MED | 4.40 | 4.66 | 35.09 |
+| 1 | MOTION | 1080 to 4K | E FAST CR | MED | 3.11 | 3.21 | 37.21 |
+| 1 | MOTION | 1080 to 4K | E FAST LZ | MED | 3.54 | 3.75 | 36.54 |
+| 1 | MOTION | 1080 to 4K | E FAST LS1 | MED | 3.80 | 3.85 | 35.97 |
+| 1 | MOTION | 1080 to 4K | E FAST CR | MED | 3.12 | 3.26 | 37.25 |
+| 1 | MOTION | 1080 to 4K | E FAST LS1 | MED | 3.80 | 4.03 | 36.11 |
+| 1 | MOTION | 1080 to 4K | K HYBRID LZ | N/A | 5.57 | 5.71 | 32.96 |
+| 1 | MOTION | 1080 to 4K | K HYBRID LS1 | N/A | 5.85 | 5.98 | 32.65 |
+| 1 | MOTION | 1440 to 1440 | E | N/A | 2.61 | 2.69 | 30.63 |
+| 1 | MOTION | 1440 to 1440 | E | N/A | 2.62 | 2.84 | 30.65 |
+| 1 | Off | 1080 to 4K | E | OFF | 4.27 | 4.42 | 38.59 |
+| 1 | Off | 1080 to 4K | E | MED | 4.38 | 4.53 | 38.32 |
+| 1 | Off | 1080 to 4K | E FAST CR | OFF | 2.96 | 3.12 | 40.85 |
+| 1 | Off | 1080 to 4K | E FAST CR | MED | 3.08 | 3.14 | 40.62 |
+| 1 | Off | 1080 to 4K | E FAST LS1 | MED | 3.89 | 3.96 | 39.52 |
+| 1 | Off | 720 to 4K | E | MED | 4.23 | 4.37 | 46.67 |
+| 1 | Off | 720 to 4K | E FAST CR | OFF | 2.41 | 2.50 | 51.10 |
+| 1 | Off | 720 to 4K | E FAST CR | LOW | 2.53 | 2.67 | 50.81 |
+| 1 | Off | 720 to 4K | E FAST CR | MED | 2.49 | 2.60 | 50.63 |
+| 1 | Off | 720 to 4K | E FAST CR | HIGH | 2.49 | 2.60 | 50.14 |
+| 1 | Off | 720 to 4K | E FAST LS1 | MED | 3.25 | 3.37 | 49.20 |
+| 1 | Off | 1440 to 4K | E FAST CR | N/A | 2.92 | 3.04 | 32.47 |
+| 1 | Off | 1440 to 4K | E | N/A | 4.46 | 4.61 | 30.81 |
+| 2 | LSFG 3.1 | 1080 to 4K | E FAST CR | MED | 3.10 | 3.26 | 38.85 |
+| 2 | LSFG 3.1 | 1080 to 4K | E FAST LS1* | MED | 3.11 | 3.20 | 38.79 |
+| 2 | LSFG 3.1 | 1080 to 4K | E | MED | 4.42 | 4.59 | 36.74 |
+| 2 | LSFG 3.1 | 1080 to 4K | K HYBRID LZ | N/A | 5.58 | 5.86 | 28.76 |
+| 2 | LSFG 3.1 | 720 to 4K | E FAST CR | MED | 2.50 | 2.58 | 45.80 |
+| 3 | FSR3 | 1440 to 1440 | E | N/A | 2.61 | 2.71 | 32.51 |
+| 3 | FSR3 | 1080 to 4K | E FAST CR | MED | 3.08 | 3.26 | 34.68 |
+
+Boot 1 stayed on MOTION for all ten FG samples, including requests for LSFG and FSR3. Boots 2 and 3 confirmed those generators separately. The two 1440p MOTION rows are distinct samples.
+
+\* The LSFG boot recorded an LS1 request without a new chain build. Its 3.20 ms sample cannot establish LS1 performance. The 3.85 ms MOTION sample and the 3.96 ms FG-off sample at 1080p confirmed the LS1 finish. The final FSR3 sample includes a render switch and 13 history resets.
+
+## Earlier measurements
+
 Payload: [**ps5-helixfx**](https://github.com/mateusgiordani/ps5-helixfx) (strict-BYOF, GPL-3.0) · Pack tool: [**ps5-helixfx-packer**](https://github.com/mateusgiordani/ps5-helixfx-packer)
 
 1. [Capture 01 — lossless same-scene comparison, `720p → 1440p` (Dec 21, 2026)](#capture-01--lossless-same-scene-comparison-720p--1440p)
