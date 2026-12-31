@@ -1,10 +1,110 @@
 # Base PS5 Measurements
 
+[Showcase](README.md#helixfx-v150-and-v149) · [Live timings](#base-ps5-measurements-v15) · [Prism5 FSR 3.1.6](#prism5-fsr-316) · [Guard](#optional-f4w-guard) · [Open checks](#open-checks) · [Finish shootout](#bc-250-finish-shootout) · [v1.4.8 results](#helixfx-v148)
+
+## HelixFX v1.5.0 and v1.4.9
+
+Live results come from the Slim test build, v1.5-rc1, from which both releases are made. The Full build has not had its own console run, and the final files add new version labels.
+
+All four sessions used a Base PS5 (CFI-1014A, FW 11.40) running GTA VI (PPSA38500) in SDR with stock game graphics. Every completed sample recorded zero block build failures.
+
+<a id="base-ps5-measurements-v15"></a>
+### Base PS5 finishes and MOTION
+
+MOTION was on. The first six rows render at 1080p, rebuild at 1440p and finish at 4K. Upscaler and MOTION times are separate. Real FPS excludes generated frames.
+
+| Mode | Finish | Upscaler ms | MOTION ms | Real FPS |
+|---|---|---:|---:|---:|
+| K HYBRID | **CR-SHARP (default)** | **5.25** | 3.01 | 32.98 |
+| K HYBRID | Lanczos2-AR | 5.66 | 3.04 | 32.56 |
+| K HYBRID | CR-SHARP, set by switch | 5.40 | 3.05 | 33.46 |
+| E FAST | **Catmull-Rom (default)** | **3.24** | 2.98 | 36.67 |
+| E FAST | CR-SHARP | 3.16 | 2.98 | 37.00 |
+| E FAST | Bilinear | 3.16 | 2.98 | 37.27 |
+| Native 1440p AA with E | None | 2.79 | 4.81 | 27.94 |
+
+- **K HYBRID:** the new default saved 0.41 ms. Two samples of the same CR-SHARP finish differed by 0.15 ms, so expect some variation.
+- **E FAST:** the three finishes are within 0.08 ms, which is too close to rank. An earlier session put Catmull-Rom ahead of CR-SHARP by 0.12 ms.
+
+[Open the lossless live crops](images/v15-base-ps5-live.png)
+
+### Prism5 FSR 3.1.6
+
+An optional upscaler that uses the FSR 3.1.6 shaders from [Prism5](https://github.com/HSgod/Prism5) by HSgod and contributors, with our FP32 speed changes. It ran at 1080p to 4K with frame generation off.
+
+| Mode | Upscaler ms | Real FPS | Pool MiB |
+|---|---:|---:|---:|
+| Without RCAS | **2.35** | 41.37 | 144 |
+| With RCAS | **3.01** (RCAS 0.67) | 40.19 | 144 |
+
+Switching to E FAST returned all 144 MiB of the pool, and free memory rose from 602.6 to 746.7 MiB. That is still 2.0 MiB below the 748.7 MiB free before it started. See [open checks](#open-checks).
+
+### Optional F4W Guard
+
+Off by default. LSFG 3.1 with E FAST at 1080p to 4K.
+
+| Session | LSFG ms | Real FPS | Guarded blocks | Rejected at 1080p |
+|---|---:|---:|---:|---:|
+| Guard off | 1.71 | 38.38 | – | – |
+| Guard on, same session | 3.05 (**+1.34**) | 36.61 | 2,121 | 0 |
+| Guard on, separate launch | 3.14 | 36.90 | 1,991 | 0 |
+
+| Guard pass | Same session ms | Separate launch ms |
+|---|---:|---:|
+| 7 | 0.22 | 0.23 |
+| 9 | 1.09 | 1.12 |
+| 11 | 0.05 | 0.05 |
+
+- **Memory:** building the guard took 64.0 MiB. Free memory after the 4K upscaler loaded was 248.6 MiB with it and 376.8 MiB without, about 128 MiB lower.
+- **Rejections:** all 94 and 176 rejected blocks came from the 1440p start of each session. The guard only handles renders up to 1080p.
+- **Phone and HUD:** exact UI masks stayed off (`uimask=0`), so these sessions do not prove phone repair. Translucent text is not restored. Work on it is planned for v1.5.1.
+
+On BC-250, synthetic paired masks let the guard repair all 57,524 damaged opaque phone pixels and all 12,768 damaged stationary bezel pixels around a scrolling screen. The synthetic clean night frame was unchanged. [Back to the showcase](README.md#helixfx-v150-and-v149)
+
+### Open checks
+
+Both Guard sessions passed every check. The other two did not finish:
+
+- **FSR3 at native 1440p AA:** the faster path did not activate, so the session with the finish timings ended incomplete.
+- **Memory after Prism5 FSR 3.1.6:** the session failed its strict memory check because of the 2.0 MiB difference above. We have not found the cause. The later steps in that session did not run.
+- **Not tested on the console:** HDR frame generation, LSFG 4.0 with the guard, and the Full build.
+
+### BC-250 finish shootout
+
+RADV GFX1013, Wave32, sampled 1850 MHz. Each full-pipeline median uses 68 matched frame pairs from a tiled night capture replay. The text and fence scores use a moving analytic chart. Higher text correlation and lower fence error are better.
+
+| Mode | Finish | Full ms | Text NCC | Fence MAE | Night delta RMS |
+|---|---|---:|---:|---:|---:|
+| K HYBRID | Lanczos2-AR | 5.502 | 0.9550 | 0.1200 | 0.00378 |
+| K HYBRID | CR-SHARP | 5.036 | 0.9589 | 0.1088 | 0.00432 |
+| E FAST | Bilinear | 2.739 | 0.9399 | 0.0837 | 0.00232 |
+| E FAST | Catmull-Rom | 2.764 | 0.9482 | 0.0758 | 0.00280 |
+| E FAST | CR-SHARP | 2.804 | 0.9509 | 0.0706 | 0.00327 |
+
+K saved 0.466 ms in replay. CR-SHARP and Bilinear stayed inside the four surrounding source texels’ RGB bounds on every tested crop. K Lanczos2-AR exceeded those bounds on 866,851 of 25,559,040 channels (3.39%). Even tiny departures count. Temporal variation includes real motion and detail changes, so a higher value alone cannot establish visible flicker.
+
+[![3× nearest-neighbor crops of moving text, fence edges and night detail across HelixFX finishes](images/v15-bc250-finishes.png)](images/v15-bc250-finishes.png)
+
+### Earlier v1.5-rc0 samples
+
+These add K HYBRID with Catmull-Rom and Bilinear, plus the frame-generator comparisons. SDR, MOTION on, 1080p render, 1440p intermediate and 4K output.
+
+| Mode | Finish | GPU ms | Pool MiB | Real FPS |
+|---|---|---:|---:|---:|
+| K HYBRID | Lanczos2-AR | 5.80 | 236 | 33.78 |
+| K HYBRID | CR-SHARP | 5.27 | 236 | 33.31 |
+| K HYBRID | Catmull-Rom | 5.29 | 236 | 33.09 |
+| K HYBRID | Bilinear | 5.30 | 236 | 33.19 |
+| E FAST | Catmull-Rom | 3.17 | 274 | 36.54 |
+| E FAST | CR-SHARP | 3.29 | 274 | 36.48 |
+
+Separate E FAST frame-generation comparisons recorded −0.082 ms for MOTION PASS 6 and −0.116 ms for FSR3 SDR at 1080p to 4K. These are single-run samples, and two native AA runs on the same general FSR3 resolve differed by 0.047 ms. [Open the earlier crops](images/v15-rc0-base-ps5.png)
+
 ## HelixFX v1.4.8
 
-**HelixFX v1.4.8 is the final full release with Trainer, World and Extras.** Keep this version if you use those features. The plan for v1.4.9 Slim and v1.5 focuses on upscaling and frame generation.
+If you use Trainer, World or Extras, move to [v1.4.9](README.md#helixfx-v150-and-v149). It replaces v1.4.8 as the last Full release.
 
-On Base PS5 (CFI-1014A, 12,438 MiB, FW 11.40), three GTA VI RC1 sessions with stock game graphics recorded zero crashes and zero block build failures. At 1080p to 4K with frame generation off and the dark-spot fix on MED, **HELIXSR E FAST** with Catmull-Rom averaged **3.14 ms** and **40.62 real FPS**. Unchanged direct HELIXSR E averaged **4.53 ms** and **38.32 real FPS**. These are sampled upscaler times and real frame rates in the tested scene.
+On Base PS5 (CFI-1014A, 12,438 MiB, FW 11.40), three GTA VI v1.4.8 RC1 sessions with stock game graphics recorded zero crashes and zero block build failures. At 1080p to 4K with frame generation off and the dark-spot fix on MED, **HELIXSR E FAST** with Catmull-Rom averaged **3.14 ms** and **40.62 real FPS**. Unchanged direct HELIXSR E averaged **4.53 ms** and **38.32 real FPS**. These are sampled upscaler times and real frame rates in the tested scene.
 
 With frame generation off, Catmull-Rom E FAST to 4K averaged 2.60 ms at 720p (MED), 3.14 ms at 1080p (MED) and 3.04 ms at 1440p (filter bypass). With MOTION at 1080p to 4K, Catmull-Rom, Lanczos2-AR and LS1 averaged 3.21, 3.75 and 3.85 ms respectively. K Hybrid averaged 5.71 ms with default Lanczos2-AR and 5.98 ms with LS1.
 
@@ -97,13 +197,13 @@ The character plays a minor idle animation (most visible in `03_fsr4_full`), so 
 
 ### BYOF packs used
 
-Built locally by the user with [`ps5-helixfx-packer`](https://github.com/mateusgiordani/ps5-helixfx-packer). The hash prefixes identify the packs used in this test; **none of these files are distributed here**.
+Built locally by the user with [`ps5-helixfx-packer`](https://github.com/mateusgiordani/ps5-helixfx-packer). These user-built packs are not distributed here.
 
 | Mode | Pack | Kernels | Warm-cache load |
 | --- | --- | ---: | ---: |
-| HELIXSR E (`NT16`, Wave32) | `model-e-w32-1280x720-2560x1440.hxbin` (`fc3b446c…`) | 16 | 221 ms |
-| FSR4 Full (`P5h_33`) | `fsr4-f8-full.f4bin` (`283689c9…`) | 14 | 214 ms |
-| HELIXSR K (`HXPS5K01`, Wave32, no D2) | `model-k-w32-1280x720-2560x1440.hxbin` (`a2915641…`) | 34 (`33+1`, `21 × s_bfe` wave-id fix, `0 LEFT`) | 512 ms |
+| HELIXSR E (`NT16`, Wave32) | Model E, 720p → 1440p | 16 | 221 ms |
+| FSR4 Full (`P5h_33`) | FSR4 Full | 14 | 214 ms |
+| HELIXSR K (`HXPS5K01`, Wave32, no D2) | Model K, 720p → 1440p | 34 (`33+1`, `21 × s_bfe` wave-id fix, `0 LEFT`) | 512 ms |
 
 ### Performance
 

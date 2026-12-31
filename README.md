@@ -1,14 +1,27 @@
 # NVIDIA DLSS Model E & Model K on PlayStation 5
 
-**HelixFX v1.4.8 is the final full release with Trainer, World and Extras.** Keep this version if you use those features. The plan for v1.4.9 Slim and v1.5 focuses on upscaling and frame generation.
+## HelixFX v1.5.0 and v1.4.9
 
-On Base PS5 (CFI-1014A, 12,438 MiB, FW 11.40), three GTA VI RC1 sessions with stock game graphics recorded zero crashes and zero block build failures. At 1080p to 4K with frame generation off and the dark-spot fix on MED, **HELIXSR E FAST** with Catmull-Rom averaged **3.14 ms** and **40.62 real FPS**. Unchanged direct HELIXSR E averaged **4.53 ms** and **38.32 real FPS**. These are sampled upscaler times and real frame rates in the tested scene.
+**K HYBRID now defaults to CR-SHARP: 5.25 ms on Base PS5, against 5.66 ms with Lanczos2-AR.** E FAST keeps Catmull-Rom at 3.24 ms. The extra sharpness in CR-SHARP can make motion shimmer more noticeable.
 
-[See all 30 samples and generator checks](RESULTS.md#base-ps5-rc1-measurements).
+- **[v1.5.0 (Slim)](https://github.com/mateusgiordani/ps5-helixfx/releases/tag/v1.5.0)** has upscaling and frame generation only.
+- **[v1.4.9 (Full)](https://github.com/mateusgiordani/ps5-helixfx/releases/tag/v1.4.9)** has the same improvements and is the last release with Trainer, Look & World and Extras.
 
-**Live neural reconstruction in GTA VI (`PPSA38500`) specialized for the Base PS5 (`CFI-1014A`, AMD Oberon GFX1013 — 36 CUs, 4 MiB L2, 12,438 MiB direct memory, firmware 11.40), engineered and profiled across both a real Base PS5 and an AMD BC-250 (identical Oberon GFX1013 silicon), running DLSS Model E (Preset E, CNN, `NT16`) and Model K (Preset K, Transformer, `HXPS5K01`) via [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx) with zero game graphics settings lowered.**
+[Base PS5 measurements](RESULTS.md#base-ps5-measurements-v15) · [BC-250 finish shootout](RESULTS.md#bc-250-finish-shootout) · [Optional F4W Guard](RESULTS.md#optional-f4w-guard) · [Prism5 FSR 3.1.6](RESULTS.md#prism5-fsr-316)
 
-[**ps5-helixfx** (payload)](https://github.com/mateusgiordani/ps5-helixfx) · [**ps5-helixfx-packer** (BYOF pack tool)](https://github.com/mateusgiordani/ps5-helixfx-packer) · [Base PS5 `4K60` & Native Upscaler Analysis](#base-ps5-4k60-live-validation--native-1440p--4k-upscaler-analysis-v141) · [Lossless Comparison](#lossless-same-scene-comparison-720p--1440p) · [Measurements](RESULTS.md) · [Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Full Credits](CREDITS.md)
+[![Live Base PS5 4K detail crops for K HYBRID CR-SHARP, K HYBRID Lanczos2-AR, E FAST Catmull-Rom, E FAST CR-SHARP and Prism5 FSR 3.1.6](images/v15-base-ps5-live.png)](images/v15-base-ps5-live.png)
+
+These are 3× crops from separate live 4K captures. Small camera and lighting changes can affect the comparison.
+
+### Earlier v1.4.8 results
+
+On Base PS5 (CFI-1014A, 12,438 MiB, FW 11.40), three GTA VI v1.4.8 RC1 sessions with stock game graphics recorded zero crashes and zero block build failures. At 1080p to 4K with frame generation off and the dark-spot fix on MED, **HELIXSR E FAST** with Catmull-Rom averaged **3.14 ms** and **40.62 real FPS**. Unchanged direct HELIXSR E averaged **4.53 ms** and **38.32 real FPS**. These are sampled upscaler times and real frame rates in the tested scene.
+
+[See all 30 v1.4.8 samples and generator checks](RESULTS.md#base-ps5-rc1-measurements).
+
+**Live neural reconstruction in GTA VI (`PPSA38500`) specialized for the Base PS5 (`CFI-1014A`, AMD Oberon GFX1013 — 36 CUs, 4 MiB L2, 12,438 MiB direct memory, firmware 11.40), engineered and profiled across both a real Base PS5 and an AMD BC-250 (RADV GFX1013), running DLSS Model E (Preset E, CNN, `NT16`) and Model K (Preset K, Transformer, `HXPS5K01`) via [`ps5-helixfx`](https://github.com/mateusgiordani/ps5-helixfx) with zero game graphics settings lowered.**
+
+[**ps5-helixfx** (payload)](https://github.com/mateusgiordani/ps5-helixfx) · [**ps5-helixfx-packer** (BYOF pack tool)](https://github.com/mateusgiordani/ps5-helixfx-packer) · [Base PS5 `4K60` & Native Upscaler Analysis](#base-ps5-4k60-live-validation--native-1440p--4k-upscaler-analysis-v141v145) · [Lossless Comparison](#lossless-same-scene-comparison-720p--1440p) · [Measurements](RESULTS.md) · [Watch Demo on YouTube](https://youtu.be/miZkKLN0IvU) · [Full Write-up (EN)](ANNOUNCEMENT.md) · [Relato Completo (PT-BR)](ANUNCIO.md) · [Full Credits](CREDITS.md)
 
 ---
 
@@ -46,10 +59,10 @@ To benchmark our 4K reconstruction modes honestly against the game's own default
 | **Native Game `1440P QUALITY`** *(baseline, FG OFF)* | `2560×1440 → 3840×2160` | Game TAA + 5-tap Catmull-Rom | `28.52 ms` *(no FG)* | `35.05 fps` | `0 MiB` | `1440p` post-FX + isotropic 5-tap Catmull-Rom (`125` insns, no edge steering / anti-ringing); 4K HUD. |
 | **`HELIXSR K HYBRID` (`1080p`, `EASU` / `Catmull` / `LS1-AR`) + `LSFG 3.1`** *(`v1.4.4`, live-verified)* | `1920×1080 → 1440p → 3840×2160` | **`5.37` / `5.76` / `6.02 ms`** | **`26.78–27.81 + 1.69 ms`** | **`34.0–36.2 → 59.8–60.0 fps`** | **`236–280 + 110 MiB` / `358–402 MiB` free** | **Higher `1080p` source (`+0.12 ms` K GPU, `0 MiB` extra VRAM)** — doubles small-glyph readability (`30.6% → 58.8%` on BC-250) while locking `4K60` with `LSFG 3.1`! |
 | **Direct DLSS Model K (`1080p → 1440p`) + `LSFG 3.1`** *(`v1.4.4`, live-verified)* | `1920×1080 → 2560×1440` | **`4.84 / 4.95 ms`** *(vs `4.68 / 4.83` @ `720p`)* | **`25.27 + 1.67 ms`** | **`37.0 → 59.9 fps`** *(`38.2–39.1` FG OFF)* | **`208 + 110 MiB` / `377.9 MiB` free** | Same-scene Base PS5 A/B: **`+0.12 ms`** extra Model K cost over `720p → 1440p`, sharp `1080p` input detail, `0` build fails / `0` leaks. |
-| **Native DLSS Model K `4K` + `LSFG 3.1`** *(`--ro-weights`, `lsfg.pack`, `v1.4.2`)* | `1280×720 → 3840×2160` | **`9.57–9.74 ms`** | **`27.49 + 1.71 ms`** | **`34.32 → 59.71 fps`** | **`410 + 110 MiB` / `248.6 MiB` free** | Full Transformer 4K reconstruction + **`1.71 ms` LSFG 3.1** (`-1.12 ms` FG & **`+91.3 MiB` more free VRAM** than `MOTION-X`!). |
-| **`HELIXSR K HYBRID` (`LS1`) + `LSFG 3.1`** *(`ls1.pack` + `lsfg.pack`, `v1.4.2`)* | `1280×720 → 1440p → 3840×2160` | **`5.74–5.84 ms`** | **`23.28 + 1.74 ms`** | **`40.08 → 59.3–60 fps`** | **`280 + 110 MiB` / `378.5 MiB` free** | Model K `1440p` + **`LS1` Performance + GPL linear-HDR wrapper** (`+3.45 dB` PSNR-Y over EASU for only **`+0.22 ms`** on Base PS5!). |
-| **`HELIXSR K HYBRID` (`EASU`) + `LSFG 3.1`** *(`lsfg.pack`, `v1.4.2`)* | `1280×720 → 1440p → 3840×2160` | **`5.54–5.62 ms`** | **`23.14 + 1.74 ms`** | **`40.48 → 59.3–60 fps`** | **`236 + 110 MiB` / `422.6 MiB` free** | Highest Base PS5 VRAM headroom (`358.0 MiB` largest contiguous block) + `1.74 ms` 4K frame gen. |
-| **`HELIXSR K HYBRID` (`EASU`) + `LSFG 4.0`** *(`lsfg4.pack`, `4K 25%`, `72` drains, `v1.4.3`)* | `1280×720 → 1440p → 3840×2160` | **`5.42–5.65 ms`** | **`23.47 + 3.61 ms`** | **`37.3–37.5 → 60.2 fps`** | **`236 + 82 MiB` / `386.0 MiB` free** | **`301 → 72` barrier compaction (`-2.7 ms`, `-4,351` PM4 words)**; `8.1 MiB` aliased network; `4K 33%` runs at **`4.16–4.22 ms`** (`381.7 MiB` free). |
+| **Native DLSS Model K `4K` + `LSFG 3.1`** *(`--ro-weights`, LSFG 3.1 pack, `v1.4.2`)* | `1280×720 → 3840×2160` | **`9.57–9.74 ms`** | **`27.49 + 1.71 ms`** | **`34.32 → 59.71 fps`** | **`410 + 110 MiB` / `248.6 MiB` free** | Full Transformer 4K reconstruction + **`1.71 ms` LSFG 3.1** (`-1.12 ms` FG & **`+91.3 MiB` more free VRAM** than `MOTION-X`!). |
+| **`HELIXSR K HYBRID` (`LS1`) + `LSFG 3.1`** *(LS1 pack + LSFG 3.1 pack, `v1.4.2`)* | `1280×720 → 1440p → 3840×2160` | **`5.74–5.84 ms`** | **`23.28 + 1.74 ms`** | **`40.08 → 59.3–60 fps`** | **`280 + 110 MiB` / `378.5 MiB` free** | Model K `1440p` + **`LS1` Performance + GPL linear-HDR wrapper** (`+3.45 dB` PSNR-Y over EASU for only **`+0.22 ms`** on Base PS5!). |
+| **`HELIXSR K HYBRID` (`EASU`) + `LSFG 3.1`** *(LSFG 3.1 pack, `v1.4.2`)* | `1280×720 → 1440p → 3840×2160` | **`5.54–5.62 ms`** | **`23.14 + 1.74 ms`** | **`40.48 → 59.3–60 fps`** | **`236 + 110 MiB` / `422.6 MiB` free** | Highest Base PS5 VRAM headroom (`358.0 MiB` largest contiguous block) + `1.74 ms` 4K frame gen. |
+| **`HELIXSR K HYBRID` (`EASU`) + `LSFG 4.0`** *(LSFG 4.0 pack, `4K 25%`, `72` drains, `v1.4.3`)* | `1280×720 → 1440p → 3840×2160` | **`5.42–5.65 ms`** | **`23.47 + 3.61 ms`** | **`37.3–37.5 → 60.2 fps`** | **`236 + 82 MiB` / `386.0 MiB` free** | **`301 → 72` barrier compaction (`-2.7 ms`, `-4,351` PM4 words)**; `8.1 MiB` aliased network; `4K 33%` runs at **`4.16–4.22 ms`** (`381.7 MiB` free). |
 | **`HELIXSR K HYBRID` (`Catmull-Rom` / `Lanczos2-AR` / `Jinc2-AR`) + `LSFG 4.0`** *(`v1.4.3`, live-switched)* | `1280×720 → 1440p → 3840×2160` | **`5.12` / `5.63` / `5.90 ms`** | **`+ 3.55–3.64 ms`** | **`37.2–38.0 → 60 fps`** | **`236 + 82 MiB` / `386.0 MiB` free** | Live 1-frame finish switching (`0 B` extra VRAM): Catmull-Rom (`-0.50 ms`), Lanczos2-AR (`+0.77 dB` vs EASU), Jinc2-AR (`3.1%` min overshoot). |
 | **Native DLSS Model K `4K` + `MOTION-X`** *(`--ro-weights`, `R16F`, `v1.4.1`)* | `1280×720 → 3840×2160` | **`9.52–9.59 ms`** | **`27.38 + 2.83 ms`** | **`34.16 → 59.54 fps`** | **`410 + 178 MiB` / `157.3 MiB` free** | Full Transformer reconstruction natively at `4K` + native `4K` post-FX & HUD — **faster GPU frame than native `1440P QUALITY` while locking `~60 fps` with FG!** |
 | **`HELIXSR K HYBRID` (`EASU`) + `MOTION-X`** *(`--ro-weights`, `R16F`, `v1.4.1`)* | `1280×720 → 1440p → 3840×2160` | **`5.48–5.72 ms`** | **`23.15 + 2.71 ms`** | **`41.00 → 60.52 fps`** | **`236 + 178 MiB` / `327.3 MiB` free** | Model K `1440p` + 12-tap edge-adaptive Lanczos2 EASU (`min/max` anti-ringing, 16-bit linear HDR before `4K` post-FX & HUD). |
@@ -233,7 +246,7 @@ Real display scanout captured losslessly (`3840 × 2160`, SDR 8-bit → RGB PNG)
 
 The first live demonstration, recorded before the BYOF loader existed. Kept here as the original bring-up proof.
 
-[![NVIDIA DLSS Model E (HelixSR) running live in GTA VI on a base PS5 via ViceFX](https://img.youtube.com/vi/miZkKLN0IvU/maxresdefault.jpg)](https://youtu.be/miZkKLN0IvU)
+[Watch the original demo on YouTube](https://youtu.be/miZkKLN0IvU)
 
 *Continuous single-take proof on a base PS5 (firmware 11.40): cold login, firmware screen, WebKit autoloader & payload launch, GTA VI loading (4× sped up), and live switching between **`HELIXSR E` (DLSS Model E)**, **`GAME TAA`**, **`FSR4 (SOLIZ Lite)`**, and **`FSR4 FULL (FSR 4.1.2)`** at 1080p → 1440p — [Watch on YouTube](https://youtu.be/miZkKLN0IvU).*
 
